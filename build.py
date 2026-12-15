@@ -43,6 +43,7 @@ def build(destination):
         "/* OFFLINE-FONTS */": "\n".join(font_styles),
         "/* GAME-CSS */": stylesheet.replace("OCEAN_DATA", ocean_url).rstrip(),
         "LOGO_DATA": data_url(ASSETS / "algocore-logo.png", "image/png"),
+        "FAVICON_DATA": data_url(ASSETS / "flight-icon.svg", "image/svg+xml"),
         "/* GAME-SCRIPT */": (ROOT / "game.js").read_text(encoding="utf-8").rstrip(),
         "<!-- OFFLINE-LICENSE -->": f"<!--\n{license_text}\n-->",
     }
