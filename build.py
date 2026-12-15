@@ -36,15 +36,16 @@ def build(destination):
     source = (ROOT / "game.template.html").read_text(encoding="utf-8")
     license_text = (ASSETS / "montserrat-OFL.txt").read_text(encoding="utf-8").strip()
     stylesheet = (ROOT / "game.css").read_text(encoding="utf-8")
-    ocean_url = data_url(ASSETS / "flight-route.webp", "image/webp")
-    if stylesheet.count("OCEAN_DATA") != 1:
-        raise ValueError("Expected exactly one OCEAN_DATA in the stylesheet")
+    scripts = ("questions.js", "flight.js", "flight-view.js", "game.js")
+    script = "\n\n".join((ROOT / name).read_text(encoding="utf-8").rstrip() for name in scripts)
+    if script.count("OCEAN_DATA") != 1:
+        raise ValueError("Expected exactly one OCEAN_DATA in the game scripts")
     parts = {
         "/* OFFLINE-FONTS */": "\n".join(font_styles),
-        "/* GAME-CSS */": stylesheet.replace("OCEAN_DATA", ocean_url).rstrip(),
+        "/* GAME-CSS */": stylesheet.rstrip(),
         "LOGO_DATA": data_url(ASSETS / "algocore-logo.png", "image/png"),
         "FAVICON_DATA": data_url(ASSETS / "flight-icon.svg", "image/svg+xml"),
-        "/* GAME-SCRIPT */": (ROOT / "game.js").read_text(encoding="utf-8").rstrip(),
+        "/* GAME-SCRIPT */": script.replace("OCEAN_DATA", data_url(ASSETS / "flight-route.webp", "image/webp")),
         "<!-- OFFLINE-LICENSE -->": f"<!--\n{license_text}\n-->",
     }
     for token, content in parts.items():

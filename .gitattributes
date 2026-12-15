@@ -3,4 +3,4 @@
 *.webp binary
 *.png binary
 assets/montserrat-OFL.txt whitespace=-blank-at-eol
-docs/index.html whitespace=-blank-at-eol
+docs/*.html whitespace=-blank-at-eol

@@ -1,389 +1,348 @@
-const cards = [
-  { label: "A", factor: 1782, multiplier: 4, estimates: [7200, 21700, 6800], products: [6828, 7128, 71280] },
-  { label: "B", factor: 3096, multiplier: 7, estimates: [21000, 7200, 21700], products: [21672, 7128, 21072] },
-  { label: "C", factor: 2407, multiplier: 6, estimates: [14100, 14400, 12000], products: [14157, 14442, 14402] },
-  { label: "D", factor: 4719, multiplier: 3, estimates: [14400, 15000, 14100], products: [14442, 14127, 14157] },
-  { label: "E", factor: 5643, multiplier: 8, estimates: [44800, 35500, 45600], products: [45104, 35530, 45144] },
-  { label: "F", factor: 7106, multiplier: 5, estimates: [36000, 35500, 44800], products: [35530, 45144, 35503] },
-];
+const $ = id => document.getElementById(id);
+const flight = new Flight();
+const field = $("field");
+const view = new FlightView(field);
+const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
+const keys = new Set();
+const options = [...document.querySelectorAll("[data-option]")];
+const streakDots = [...$("streak-track").children];
+const quiz = $("quiz");
+const help = $("help");
+const pauseButton = $("pause-button");
+const launch = $("start-button");
+const fullscreen = $("fullscreen-button");
+const directions = new Set(["arrowleft", "arrowright", "arrowup", "arrowdown", "a", "d", "w", "s"]);
+const fixedStep = 1 / 90;
 
-const demonstration = { label: "Mẫu", factor: 312, multiplier: 3, estimates: [960, 900, 1200], products: [903, 936, 9360] };
-const number = new Intl.NumberFormat("en-GB");
-const $ = (id) => document.getElementById(id);
-const prefersReducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
-const radar = $("radar");
-const flightMap = $("flight-map");
-const ship = $("ship");
-const beam = $("laser");
-const impact = $("target-impact");
-const targets = [...document.querySelectorAll(".target")];
-const presentationButton = $("fullscreen-button");
-const motionButton = $("motion-button");
-const mainAction = $("main-action");
-const teacherButton = $("teacher-toggle");
-const teacherTools = $("teacher-tools");
-const awardButton = $("award-point");
-const demoButton = $("demo-button");
-const help = $("help-dialog");
-const reset = $("reset-dialog");
-const resetButton = $("reset-button");
-const roadWaves = [...document.querySelectorAll(".roadmap li")];
-const roadCards = [...document.querySelectorAll("[data-card]")];
+let touch = null;
+let autoFire = false;
+let previousRuns = -1;
+let questions = [];
+let question = null;
+let displayedStats = "";
+let noteUntil = 0;
+let notePriority = 0;
+let lastFrame = 0;
+let accumulated = 0;
 
-let motion = true;
-let feedbackAnimations = [];
-let lesson = { index: 0, matched: 0, explanations: new Set() };
-let demoProgress = null;
-
-function newRound(step = "estimate") {
-  return { step, phase: "think", slot: null, feedback: null };
+function clearInput() {
+  keys.clear();
+  if (touch && field.hasPointerCapture(touch.id)) field.releasePointerCapture(touch.id);
+  touch = null;
 }
 
-let progress = newRound();
-
-function getQuestion() {
-  return demoProgress ? demonstration : cards[lesson.index];
+function hasKey(one, two) {
+  return keys.has(one) || keys.has(two);
 }
 
-function getAnswers(question) {
-  const rounded = Math.round(question.factor / 100) * 100;
-  const estimate = rounded * question.multiplier;
-  const product = question.factor * question.multiplier;
-  return { rounded, estimate, product };
-}
-
-function getScore() {
-  return lesson.matched + lesson.explanations.size;
-}
-
-function renderFeedback(icon, title, message, tone = "") {
-  $("control").classList.toggle("good", tone === "good");
-  $("control").classList.toggle("warn", tone === "warn");
-  $("feedback-icon").setAttribute("href", "#icon-" + icon);
-  $("feedback-title").textContent = title;
-  $("feedback-text").textContent = message;
-}
-
-function showProgress(done) {
-  const waveIndex = Math.floor(lesson.index / 2);
-  $("mission-status").textContent = done ? "Hoàn thành sáu thẻ"
-    : demoProgress ? "Đang làm lượt mẫu" : `Lượt ${waveIndex + 1}/3 · Thẻ ${cards[lesson.index].label}`;
-  $("matched").firstChild.nodeValue = lesson.matched;
-  $("score").firstChild.nodeValue = getScore();
-
-  roadWaves.forEach((wave, index) => {
-    wave.dataset.done = String(lesson.matched >= (index + 1) * 2);
-    if (!done && waveIndex === index && !demoProgress) {
-      wave.setAttribute("aria-current", "step");
-    } else {
-      wave.removeAttribute("aria-current");
-    }
-  });
-  roadCards.forEach((tag, index) => {
-    const current = !done && !demoProgress && lesson.index === index;
-    const passed = index < lesson.matched;
-    tag.dataset.current = String(current);
-    tag.dataset.passed = String(passed);
-    tag.setAttribute("aria-label", `Thẻ ${tag.dataset.card}${passed ? ", đã ghép" : current ? ", đang chơi" : ""}`);
-  });
-}
-
-function showTeacherTools(done) {
-  const estimating = progress.step === "estimate";
-  $("coach-title").textContent = done ? "Cho em nói lại cách dùng ước lượng để kiểm tra."
-    : estimating ? "Hỏi em đã làm tròn số nào."
-    : "Hỏi vì sao tích này có độ lớn hợp lý.";
-  $("coach-question").textContent =
-    estimating && !done ? "“Which factor did you round?”" : "“How do you know your answer is reasonable?”";
-  const awarded = lesson.explanations.has(lesson.index);
-  const available = !demoProgress && !done && progress.phase === "solved" && !awarded;
-  awardButton.disabled = !available;
-  $("teacher-status").textContent = demoProgress ? "Lượt mẫu dùng để tập cách chơi."
-    : progress.phase === "exit" ? "Đáp án bài cá nhân gồm 8,000, 9,842 và 7,230."
-    : done ? `Đã ghi ${lesson.explanations.size} điểm giải thích.`
-    : awarded ? "Đã ghi điểm giải thích cho thẻ này."
-    : available ? "Mời em nêu cách làm tròn hoặc kiểm tra độ lớn của tích."
-    : "Có thể ghi điểm sau khi em ghép đúng cả hai kết quả.";
-  demoButton.textContent = demoProgress ? "Quay về lượt chơi" : "Mở lượt làm mẫu";
-}
-
-function render() {
-  const question = getQuestion();
-  const { step, phase, slot } = progress;
-  const aiming = phase === "aim";
-  const done = phase === "finished" || phase === "exit";
-  const estimating = step === "estimate";
-  radar.dataset.ready = String(aiming);
-  radar.dataset.complete = String(done);
-  $("radar-status").textContent = done ? "Hoàn thành" : aiming ? "Đang chọn"
-    : phase === "matched" || phase === "solved" ? "Đã ghép" : "Chờ tính";
-  $("problem-kind").textContent = estimating ? "Estimate / Ước lượng" : "Exact product / Tích chính xác";
-  $("problem-text").textContent = `${number.format(question.factor)} × ${question.multiplier}`;
-  $("problem-instruction").textContent = estimating ? "Làm tròn thừa số lớn đến hàng trăm gần nhất."
-    : "Tính tích chính xác, rồi chọn một máy bay.";
-  $("mini-mission").textContent = demoProgress ? "Lượt mẫu" : `Thẻ ${question.label} / F`;
-  const options = estimating ? question.estimates : question.products;
-  targets.forEach((target, index) => {
-    const value = number.format(options[index]);
-    const mark = slot === index ? progress.feedback?.[3] : "";
-    target.querySelector(".number").textContent = value;
-    target.setAttribute("aria-disabled", String(!aiming));
-    target.setAttribute("aria-label", `Mục tiêu ${index + 1}, ${value}${mark === "good" ? ", đúng" : mark === "warn" ? ", thử lại" : ""}`);
-    target.dataset.mark = mark === "warn" ? "bad" : mark || "";
-  });
-
-  $("summary").hidden = !done;
-  $("exit-ticket").hidden = phase !== "exit";
-  if (done) {
-    $("summary-score").textContent = `${getScore()} / ${cards.length * 2}`;
-    $("summary-detail").textContent = `${lesson.matched} điểm ghép đúng · ${lesson.explanations.size} điểm giải thích`;
-  }
-
-  const actions = {
-    think: "Đã tính xong",
-    aim: "Tạm dừng",
-    matched: "Tính tích chính xác",
-    solved: demoProgress ? "Về lượt chơi" : lesson.index === cards.length - 1 ? "Xem kết quả" : "Thẻ tiếp theo",
-    finished: "Bài cá nhân",
-    exit: "Chơi lại",
+function input() {
+  return {
+    x: Number(hasKey("arrowright", "d")) - Number(hasKey("arrowleft", "a")),
+    y: Number(hasKey("arrowdown", "s")) - Number(hasKey("arrowup", "w")),
+    target: touch,
+    fire: autoFire || Boolean(touch) || keys.has(" "),
   };
-  mainAction.querySelector("span").textContent = actions[phase];
-  resetButton.querySelector("span").textContent = demoProgress ? "Thoát lượt mẫu" : "Bắt đầu lại";
-  if (progress.feedback) {
-    renderFeedback(...progress.feedback);
-  } else if (phase === "aim") {
-    renderFeedback("radar", "Chọn máy bay", "Bấm vào đáp án hoặc chọn bằng phím 1–3.");
+}
+
+function focusField() {
+  field.focus({ preventScroll: true });
+}
+
+function startRun() {
+  clearInput();
+  accumulated = 0;
+  flight.reset();
+  flight.start();
+  questions = deckForRun(++previousRuns);
+  question = null;
+  noteUntil = 0;
+  notePriority = 0;
+  $("stage-note").hidden = true;
+  refreshOverlay();
+  focusField();
+}
+
+function refreshOverlay() {
+  const phase = flight.phase;
+  pauseButton.disabled = phase !== "flight" && phase !== "paused";
+  pauseButton.setAttribute("aria-label", phase === "paused" ? "Tiếp tục" : "Tạm dừng");
+  pauseButton.firstElementChild.textContent = phase === "paused" ? "▶" : "Ⅱ";
+  const screens = {
+    ready: ["Nhiệm vụ 01", "Bảo vệ quần đảo", "Hạ máy bay mang dấu ×2, nhặt vật phẩm rồi giải Toán để nâng cấp hỏa lực.", "Xuất kích"],
+    paused: ["Đang tạm dừng", "Nghỉ một nhịp", "Tiếp tục khi em đã sẵn sàng.", "Bay tiếp"],
+    briefing: [
+      "Chạm trán cuối",
+      flight.correct >= Flight.standardBossAt ? "Boss chuẩn xuất hiện" : "Boss khó xuất hiện",
+      flight.correct >= Flight.standardBossAt
+        ? `Em đã đúng ${flight.correct}/6 câu. Chuẩn bị né đạn và bắn trúng boss.`
+        : `Em đã đúng ${flight.correct}/6 câu. Boss khó có nhiều máu hơn và bắn dày hơn.`,
+      "Đánh boss",
+    ],
+    lost: ["Nhiệm vụ kết thúc", "Hết mạng", `Em đã hạ ${flight.kills} máy bay và trả lời đúng ${flight.correct}/6 câu.`, "Chơi lại"],
+    won: ["Hoàn thành nhiệm vụ", "Đã hạ boss!", `Em còn ${flight.lives} mạng và đã trả lời đúng ${flight.correct}/6 câu.`, "Chơi lại"],
+  };
+  const screen = screens[phase];
+  $("stage-overlay").hidden = !screen;
+  if (!screen) return;
+  $("mission-kicker").textContent = screen[0];
+  $("mission-title").textContent = screen[1];
+  $("mission-copy").textContent = screen[2];
+  launch.firstChild.nodeValue = screen[3] + " ";
+}
+
+function refreshStats() {
+  const { lives, lines, correct, streak, wave, boss } = flight;
+  const snapshot = [lives, lines, correct, streak, wave, Boolean(boss)].join("|");
+  if (snapshot !== displayedStats) {
+    displayedStats = snapshot;
+    $("lives-hearts").textContent = "♥ ".repeat(Math.min(lives, 4)).trim() || "♡ ♡ ♡";
+    $("lives-number").textContent = lives + " mạng";
+    $("lane-count").textContent = lines;
+    $("round-label").textContent = boss ? "Boss" : `Đợt ${wave} / ${Flight.waves}`;
+    $("correct-count").textContent = correct;
+    $("streak-count").textContent = streak;
+    $("compact-correct").textContent = `${correct}/6 đúng`;
+    $("compact-streak").textContent = `Chuỗi ${streak}`;
+    $("boss-progress").value = Math.min(correct, Flight.standardBossAt);
+    $("boss-goal").textContent = correct >= Flight.standardBossAt
+      ? "Đã đủ số câu đúng để gặp boss chuẩn."
+      : "Đúng ít nhất 5 câu để gặp boss chuẩn.";
+    const remaining = streak % Flight.lifeStreak;
+    const rewardProgress = streak > 0 && remaining === 0 ? Flight.lifeStreak : remaining;
+    streakDots.forEach((dot, index) => dot.classList.toggle("earned", index < rewardProgress));
+  }
+  $("boss-hud").hidden = !boss || flight.phase === "won";
+  if (boss) {
+    $("boss-name").textContent = boss.hard ? "Boss khó" : "Boss chuẩn";
+    $("boss-value").textContent = `${boss.hp} / ${boss.maxHp}`;
+    $("boss-health").max = boss.maxHp;
+    $("boss-health").value = boss.hp;
+  }
+}
+
+function note(message, time = 2600, priority = 0) {
+  if (noteUntil > performance.now() && notePriority > priority) return;
+  const box = $("stage-note");
+  box.textContent = message;
+  box.hidden = false;
+  noteUntil = performance.now() + time;
+  notePriority = priority;
+}
+
+function showQuestion(index) {
+  clearInput();
+  refreshOverlay();
+  question = questions[index];
+  $("quiz-count").textContent = `Câu ${index + 1} / ${questions.length}`;
+  $("quiz-title").textContent = question.estimate ? "Ước lượng tích" : "Tính tích chính xác";
+  $("equation").textContent = question.equation;
+  $("quiz-instruction").textContent = question.estimate
+    ? "Làm tròn thừa số lớn đến hàng trăm gần nhất rồi tính."
+    : "Tính kết quả của phép nhân và chọn một đáp án.";
+  options.forEach((button, index) => {
+    button.lastElementChild.textContent = formatNumber(question.options[index]);
+    button.disabled = false;
+    delete button.dataset.result;
+  });
+  $("quiz-feedback").hidden = true;
+  $("continue-button").hidden = true;
+  quiz.showModal();
+  $("quiz-title").focus();
+}
+
+function submitAnswer(index) {
+  if (flight.phase !== "quiz") return;
+  const correct = question.options[index] === question.answer;
+  const life = flight.answer(correct);
+  options.forEach((button, optionIndex) => {
+    button.disabled = true;
+    if (question.options[optionIndex] === question.answer) button.dataset.result = "right";
+    else if (optionIndex === index) button.dataset.result = "wrong";
+  });
+  const feedback = $("quiz-feedback");
+  feedback.dataset.correct = String(correct);
+  $("quiz-result").textContent = correct
+    ? (life ? "Hai luồng đạn và thêm 1 mạng!" : "Đúng! Đã có hai luồng đạn.")
+    : "Chưa đúng. Vật phẩm này hết hiệu lực.";
+  $("quiz-explanation").textContent = question.explanation;
+  feedback.hidden = false;
+  $("continue-button").hidden = false;
+  $("continue-button").focus();
+  refreshStats();
+}
+
+function handleEvents() {
+  for (const event of flight.events.splice(0)) {
+    switch (event.type) {
+      case "drop":
+        note("Vật phẩm ×2 đang rơi");
+        break;
+      case "quiz":
+        showQuestion(event.index);
+        break;
+      case "hit":
+        note(`Mất một mạng · còn ${flight.lives} mạng · 1 luồng`, 2600, 1);
+        break;
+      case "wave":
+        note(`Đợt ${flight.wave} / ${Flight.waves}`, 1600, 1);
+        break;
+      case "boss":
+      case "won":
+      case "lost":
+        clearInput();
+        $("stage-note").hidden = true;
+        noteUntil = 0;
+        notePriority = 0;
+        refreshOverlay();
+        launch.focus({ preventScroll: true });
+        break;
+    }
+  }
+}
+
+function frame(now) {
+  const delta = lastFrame ? Math.min((now - lastFrame) / 1000, 0.05) : 0;
+  accumulated += delta;
+  lastFrame = now;
+  const controls = input();
+  while (accumulated >= fixedStep) {
+    flight.update(fixedStep, controls);
+    accumulated -= fixedStep;
+  }
+  handleEvents();
+  if ((flight.phase === "won" || flight.phase === "lost") && flight.effects.length > 0) {
+    flight.advanceEffects(delta);
+  }
+  refreshStats();
+  if (noteUntil && now >= noteUntil) {
+    $("stage-note").hidden = true;
+    noteUntil = 0;
+    notePriority = 0;
+  }
+  view.paint(flight, reduceMotion.matches);
+  requestAnimationFrame(frame);
+}
+
+function togglePause() {
+  if (flight.phase === "flight") {
+    clearInput();
+    flight.pause();
+    refreshOverlay();
+    launch.focus({ preventScroll: true });
+  } else if (flight.phase === "paused") {
+    flight.resume();
+    refreshOverlay();
+    focusField();
+  }
+}
+
+launch.addEventListener("click", () => {
+  if (flight.phase === "paused") {
+    togglePause();
+  } else if (flight.phase === "briefing") {
+    flight.beginBoss();
+    refreshOverlay();
+    focusField();
   } else {
-    renderFeedback("eye", "Tính trước khi chọn", estimating
-      ? "Viết phép ước lượng trên bảng con. Bấm khi em đã sẵn sàng."
-      : "Đặt tính trên bảng con. Dùng ước lượng để kiểm độ lớn của tích.");
+    startRun();
   }
-  showProgress(done);
-  showTeacherTools(done);
-}
+});
 
-function beginDemo() {
-  if (!demoProgress) {
-    demoProgress = progress;
-    progress = newRound();
-    render();
-    $("problem-text").focus();
-  }
-}
+pauseButton.addEventListener("click", togglePause);
+$("auto-fire").addEventListener("click", event => {
+  autoFire = !autoFire;
+  event.currentTarget.setAttribute("aria-pressed", String(autoFire));
+  if (flight.phase === "flight") focusField();
+});
 
-function endDemo() {
-  if (demoProgress) {
-    progress = demoProgress;
-    demoProgress = null;
-    render();
-    if ($("summary").hidden) $("problem-text").focus();
-    else $("summary-title").focus();
+$("help-button").addEventListener("click", () => {
+  if (flight.phase === "flight") {
+    clearInput();
+    flight.pause();
+    refreshOverlay();
   }
-}
+  help.showModal();
+});
 
-function showBeam(target, correct) {
-  if (!motion || prefersReducedMotion.matches || !beam.animate) return;
-  feedbackAnimations.forEach(animation => animation.cancel());
-  const start = ship.getBoundingClientRect();
-  const end = target.querySelector(".target-airframe").getBoundingClientRect();
-  const frame = radar.getBoundingClientRect();
-  const originX = start.x + start.width / 2;
-  const originY = start.y + start.height / 12;
-  const dx = end.x + end.width / 2 - originX;
-  const dy = end.y + end.height / 2 - originY;
-  beam.style.left = `${originX - frame.x}px`;
-  beam.style.top = `${originY - frame.y}px`;
-  beam.style.width = `${Math.hypot(dx, dy)}px`;
-  beam.style.transform = `rotate(${Math.atan2(dy, dx)}rad)`;
-  beam.classList.toggle("warm", !correct);
-  impact.style.left = `${originX + dx - frame.x}px`;
-  impact.style.top = `${originY + dy - frame.y}px`;
-  impact.classList.toggle("warm", !correct);
-  feedbackAnimations = [
-    beam.animate([
-      { opacity: 0, clipPath: "inset(0 85% 0 0)" },
-      { opacity: .9, clipPath: "inset(0 0 0 18%)", offset: .52 },
-      { opacity: 0, clipPath: "inset(0 0 0 90%)" },
-    ], { duration: 250, easing: "ease-out" }),
-    impact.animate([
-      { opacity: .8, transform: "translate(-50%,-50%) scale(.5)" },
-      { opacity: 0, transform: "translate(-50%,-50%) scale(1.5)" },
-    ], { duration: 350, delay: 110, easing: "ease-out" }),
-  ];
-}
+options.forEach((button, index) => button.addEventListener("click", () => submitAnswer(index)));
+quiz.addEventListener("cancel", event => event.preventDefault());
+$("continue-button").addEventListener("click", () => {
+  quiz.close();
+  flight.resume();
+  refreshOverlay();
+  focusField();
+});
 
-function makeHint(question, numberChosen) {
-  if (progress.step === "estimate") {
-    const lower = Math.floor(question.factor / 100) * 100;
-    return `${number.format(question.factor)} nằm giữa ${number.format(lower)} và ${number.format(lower + 100)}. Chọn mốc gần hơn rồi nhân với ${question.multiplier}.`;
-  }
-  if (question.label === "A" && numberChosen === 6828) {
-    return "Ở hàng chục, 8 × 4 = 32 chục. Em đã viết 2 chục và nhớ 3 trăm sang cột tiếp theo chưa?";
-  }
-  if (numberChosen > getAnswers(question).product * 2) {
-    return "So sánh đáp án với tích ước lượng. Kiểm tra xem đã đặt đúng từng chữ số theo cột chưa.";
-  }
-  return "Kiểm tra lần lượt từ cột đơn vị. Em đã cộng số nhớ vào cột bên trái chưa?";
-}
-
-function choose(index) {
-  if (progress.phase === "think") {
-    renderFeedback("eye", "Vùng bay đang dừng", "Bấm Đã tính xong khi em sẵn sàng chọn đáp án.");
+document.addEventListener("keydown", event => {
+  if (event.altKey || event.ctrlKey || event.metaKey || help.open) return;
+  const key = event.key.toLowerCase();
+  if (quiz.open) {
+    if (!event.repeat && /^[1-3]$/.test(key)) submitAnswer(Number(key) - 1);
     return;
   }
-  if (progress.phase !== "aim") return;
-  const question = getQuestion();
-  const { rounded, estimate, product } = getAnswers(question);
-  const isEstimate = progress.step === "estimate";
-  const chosen = (isEstimate ? question.estimates : question.products)[index];
-  const correct = chosen === (isEstimate ? estimate : product);
-  showBeam(targets[index], correct);
-  progress.slot = index;
-
-  if (!correct) {
-    progress.feedback = ["radar", "Thử lại nhé", makeHint(question, chosen), "warn"];
-  } else if (isEstimate) {
-    progress.phase = "matched";
-    progress.feedback = ["shield", "Đã ghép đúng ước lượng",
-      `${number.format(rounded)} × ${question.multiplier} = ${number.format(estimate)}. Giờ mình tính tích chính xác.`, "good"];
-  } else {
-    progress.phase = "solved";
-    if (!demoProgress) lesson.matched += 1;
-    progress.feedback = ["star", demoProgress ? "Đã ghép đúng lượt mẫu" : `Đã ghép thẻ ${question.label} · +1 điểm`,
-      `Ước lượng ${number.format(estimate)}. Tích chính xác ${number.format(product)}. Em giải thích vì sao hai kết quả gần nhau nhé.`, "good"];
+  if ((key === "p" || key === "escape") && !event.repeat) {
+    if (flight.phase === "flight" || flight.phase === "paused") event.preventDefault();
+    togglePause();
+    return;
   }
-  render();
-  if (correct) mainAction.focus({ preventScroll: true });
-}
-
-mainAction.addEventListener("click", (event) => {
-  switch (progress.phase) {
-    case "think":
-      progress.phase = "aim";
-      progress.feedback = null;
-      progress.slot = null;
-      render();
-      if (event.detail === 0) targets[0].focus({ preventScroll: true });
-      break;
-    case "aim":
-      progress.phase = "think";
-      progress.feedback = null;
-      progress.slot = null;
-      render();
-      break;
-    case "matched":
-      progress = newRound("exact");
-      render();
-      $("problem-text").focus();
-      break;
-    case "solved":
-      if (demoProgress) {
-        endDemo();
-      } else if (lesson.index === cards.length - 1) {
-        progress.phase = "finished";
-        progress.feedback = ["flag", "Kết thúc chuyến bay", "Mời em làm ba câu ngắn để tự kiểm tra.", "good"];
-        render();
-        $("summary-title").focus();
-      } else {
-        lesson.index += 1;
-        progress = newRound();
-        render();
-        $("problem-text").focus();
-      }
-      break;
-    case "finished":
-      progress.phase = "exit";
-      progress.feedback = ["eye", "Tự kiểm tra sau trò chơi", "Viết phép tính và giải thích bằng lời."];
-      render();
-      $("summary-title").focus();
-      break;
-    case "exit":
-      openDialog(reset);
-      break;
-  }
-});
-
-targets.forEach((target, index) => target.addEventListener("click", () => choose(index)));
-document.addEventListener("keydown", (event) => {
-  if (event.altKey || event.ctrlKey || event.metaKey || event.repeat || help.open || reset.open) return;
-  if (!["1", "2", "3"].includes(event.key) || !["think", "aim"].includes(progress.phase)) return;
+  if (flight.phase !== "flight" || (!directions.has(key) && key !== " ")) return;
+  if (event.target instanceof HTMLElement && event.target.closest("button, a")) return;
   event.preventDefault();
-  choose(Number(event.key) - 1);
+  keys.add(key);
 });
+document.addEventListener("keyup", event => keys.delete(event.key.toLowerCase()));
 
-teacherButton.addEventListener("click", () => {
-  teacherTools.hidden = !teacherTools.hidden;
-  teacherButton.setAttribute("aria-expanded", String(!teacherTools.hidden));
-  teacherButton.textContent = teacherTools.hidden ? "Mở công cụ giáo viên" : "Đóng công cụ giáo viên";
-});
-awardButton.addEventListener("click", () => {
-  if (awardButton.disabled) return;
-  lesson.explanations.add(lesson.index);
-  progress.feedback = ["star", "Đã ghi thêm 1 điểm giải thích", "Mời em sẵn sàng cho thẻ tiếp theo.", "good"];
-  render();
-  mainAction.focus({ preventScroll: true });
-});
-demoButton.addEventListener("click", () => {
-  if (demoProgress) endDemo();
-  else beginDemo();
-});
-
-function openDialog(dialog) {
-  dialog.returnValue = "";
-  dialog.showModal();
+function pointOnField(event) {
+  const bounds = field.getBoundingClientRect();
+  return {
+    id: event.pointerId,
+    x: (event.clientX - bounds.left) / bounds.width * Flight.width,
+    y: (event.clientY - bounds.top) / bounds.height * Flight.height - (event.pointerType === "touch" ? 33 : 0),
+  };
 }
 
-$("help-button").addEventListener("click", () => openDialog(help));
-help.addEventListener("close", () => {
-  if (help.returnValue === "demo") beginDemo();
+field.addEventListener("pointerdown", event => {
+  if (flight.phase !== "flight" || touch || event.button !== 0) return;
+  event.preventDefault();
+  touch = pointOnField(event);
+  field.setPointerCapture(event.pointerId);
+  focusField();
 });
-resetButton.addEventListener("click", () => {
-  if (demoProgress) endDemo();
-  else openDialog(reset);
+field.addEventListener("pointermove", event => {
+  if (touch?.id === event.pointerId) touch = pointOnField(event);
 });
-reset.addEventListener("close", () => {
-  if (reset.returnValue !== "restart") return;
-  lesson = { index: 0, matched: 0, explanations: new Set() };
-  demoProgress = null;
-  progress = newRound();
-  render();
-  $("problem-text").focus();
-});
-
-function renderMotion() {
-  const enabled = motion && !prefersReducedMotion.matches;
-  radar.dataset.moving = String(enabled);
-  motionButton.setAttribute("aria-pressed", String(enabled));
-  motionButton.querySelector("span").textContent = enabled ? "Chuyển động bật" : "Chuyển động tắt";
-  motionButton.title = prefersReducedMotion.matches ? "Thiết bị đang bật chế độ giảm chuyển động" : "";
-  motionButton.setAttribute("aria-disabled", String(prefersReducedMotion.matches));
-  if (!enabled) feedbackAnimations.forEach(animation => animation.cancel());
+for (const type of ["pointerup", "pointercancel", "lostpointercapture"]) {
+  field.addEventListener(type, event => {
+    if (touch?.id === event.pointerId) touch = null;
+  });
 }
 
-new ResizeObserver(([entry]) => {
-  const tileHeight = entry.contentRect.width * 228 / 180;
-  flightMap.style.setProperty("--flight-tile-size", `${tileHeight}px`);
-}).observe(flightMap);
+function pauseWhenLeaving() {
+  if (flight.phase !== "flight") return;
+  clearInput();
+  flight.pause();
+  refreshOverlay();
+}
 
-motionButton.addEventListener("click", () => {
-  if (prefersReducedMotion.matches) return;
-  motion = !motion;
-  renderMotion();
+window.addEventListener("blur", pauseWhenLeaving);
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) pauseWhenLeaving();
 });
-prefersReducedMotion.addEventListener("change", renderMotion);
 
-presentationButton.hidden = !document.fullscreenEnabled;
-presentationButton.addEventListener("click", async () => {
+fullscreen.hidden = !document.fullscreenEnabled;
+fullscreen.addEventListener("click", async () => {
   try {
     if (document.fullscreenElement) await document.exitFullscreen();
     else await document.documentElement.requestFullscreen();
   } catch {
-    renderFeedback("eye", "Chưa mở được toàn màn hình", "Em có thể tiếp tục chơi trong cửa sổ này.");
+    note("Thiết bị không mở được toàn màn hình.");
   }
+  if (flight.phase === "flight") focusField();
 });
 document.addEventListener("fullscreenchange", () => {
-  presentationButton.querySelector("span").textContent = document.fullscreenElement ? "Thoát toàn màn hình" : "Toàn màn hình";
+  fullscreen.textContent = document.fullscreenElement ? "Thoát toàn màn hình" : "Toàn màn hình";
 });
 
-renderMotion();
-render();
+refreshStats();
+refreshOverlay();
+requestAnimationFrame(frame);
