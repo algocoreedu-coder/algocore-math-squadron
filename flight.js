@@ -1,34 +1,59 @@
+const laneOffsets = [[0], [-15, 15], [-23, 0, 23], [-30, -10, 10, 30], [-37, -19, 0, 19, 37]];
+
+const sectorFlight = [
+  { firstCarrier: 5, spacing: 11, duration: 69, hp: 68, cadence: 1.62, fan: 3, pattern: "fan" },
+  { firstCarrier: 5, spacing: 12, duration: 75, hp: 83, cadence: 1.52, fan: 4, pattern: "cross" },
+  { firstCarrier: 6, spacing: 12, duration: 76, hp: 103, cadence: 1.42, fan: 5, pattern: "sweep" },
+  { firstCarrier: 6, spacing: 13, duration: 82, hp: 124, cadence: 1.32, fan: 5, pattern: "flagship" },
+];
+
 class Flight {
   static width = 480;
   static height = 640;
-  static waves = 3;
-  static standardBossAt = 5;
+  static maxLines = laneOffsets.length;
   static lifeStreak = 5;
+  static startsWithLives = 3;
+  static waveCount = 3;
 
   constructor() {
     this.reset();
   }
 
   reset() {
-    this.phase = "ready";
-    this.wave = 1;
-    this.spawned = 0;
-    this.spawnIn = 0.7;
     this.elapsed = 0;
     this.distance = 0;
-    this.lives = 3;
-    this.lines = 1;
     this.correct = 0;
-    this.attempts = 0;
+    this.events = [];
+    this.history = [];
+    this.lives = Flight.startsWithLives;
+    this.lines = 1;
     this.streak = 0;
-    this.kills = 0;
-    this.player = { x: 240, y: 554, reload: 0, shield: 0 };
+    this.setSector(0);
+    this.phase = "ready";
+  }
+
+  setSector(index) {
+    this.sectorIndex = index;
+    this.sectorTime = 0;
+    this.spawned = 0;
+    this.carriers = 0;
+    this.spawnIn = 1;
+    this.wave = 1;
+    this.sectorCorrect = 0;
+    this.sectorAnswers = 0;
+    this.pending = null;
+    this.bossLoadout = 1;
+    this.questionVersion = 0;
+    this.clearArena();
+  }
+
+  clearArena() {
+    this.player = { x: 240, y: 552, reload: 0, shield: 0.9 };
     this.enemies = [];
     this.shots = [];
     this.hostile = [];
     this.pickups = [];
     this.effects = [];
-    this.events = [];
     this.boss = null;
   }
 
@@ -41,14 +66,25 @@ class Flight {
   }
 
   resume() {
-    if (this.phase === "answer") this.player.shield = Math.max(this.player.shield, 0.78);
-    if (this.phase === "paused" || this.phase === "answer") this.phase = "flight";
+    if (this.phase === "paused") this.phase = "flight";
+  }
+
+  get sector() {
+    return lessonRoute[this.sectorIndex];
+  }
+
+  get tune() {
+    return sectorFlight[this.sectorIndex];
+  }
+
+  get hardBoss() {
+    return this.sectorCorrect < BOSS_QUALIFY_AT;
   }
 
   update(dt, input) {
     if (this.phase !== "flight") return;
     this.elapsed += dt;
-    this.distance = (this.distance + dt * (this.boss ? 13 : 43)) % 608;
+    this.distance = (this.distance + dt * (this.boss ? 16 : 45)) % 608;
     this.movePlayer(dt, input);
     this.updateEnemies(dt);
     this.updateShots(dt);
@@ -60,113 +96,140 @@ class Flight {
 
   movePlayer(dt, { x = 0, y = 0, target = null, fire = false }) {
     const player = this.player;
-    let dx = x;
-    let dy = y;
-    let distance = Infinity;
-    if (target) {
-      dx = target.x - player.x;
-      dy = target.y - player.y;
-      distance = Math.hypot(dx, dy);
-    }
-    const magnitude = Math.hypot(dx, dy) || 1;
-    const travel = Math.min(distance, 310 * dt);
-    player.x = clamp(player.x + (dx / magnitude) * travel, 22, Flight.width - 22);
-    player.y = clamp(player.y + (dy / magnitude) * travel, 240, Flight.height - 32);
+    const dx = target ? target.x - player.x : x;
+    const dy = target ? target.y - player.y : y;
+    const magnitude = Math.hypot(dx, dy);
+    const travel = Math.min(target ? magnitude : Infinity, 310 * dt);
+    player.x = clamp(player.x + (dx / (magnitude || 1)) * travel, 22, Flight.width - 22);
+    player.y = clamp(player.y + (dy / (magnitude || 1)) * travel, 236, Flight.height - 32);
     player.shield = Math.max(0, player.shield - dt);
-    player.reload -= dt;
-    if (fire && player.reload <= 0) {
-      const offsets = this.lines === 2 ? [-17, 17] : [0];
-      for (const offset of offsets) this.shots.push({ x: player.x + offset, y: player.y - 21 });
-      player.reload = this.lines === 2 ? 0.16 : 0.20;
+    player.reload = Math.max(0, player.reload - dt);
+    if (!fire || player.reload > 0) return;
+
+    for (const offset of laneOffsets[this.lines - 1]) {
+      this.shots.push({ x: player.x + offset, y: player.y - 21, vx: offset * 1.4, single: this.lines === 1 });
     }
+    player.reload = this.lines === 1 ? 0.21 : 0.17;
   }
 
   advanceMission(dt) {
     if (this.phase !== "flight" || this.boss) return;
-    if (this.spawned < 7) {
+    this.sectorTime += dt;
+    const { firstCarrier, spacing, duration } = this.tune;
+    const wave = Math.min(Flight.waveCount, 1 + Math.floor(this.sectorTime / (duration / Flight.waveCount)));
+    if (wave > this.wave) {
+      this.wave = wave;
+      this.events.push({ type: "wave" });
+    }
+    if (this.sectorTime < duration) {
       this.spawnIn -= dt;
-      if (this.spawnIn <= 0) this.spawnWaveEnemy();
+      if (this.carriers < QUESTIONS_PER_SECTOR && this.sectorTime >= firstCarrier + this.carriers * spacing) {
+        this.spawnWaveEnemy(true);
+        this.carriers += 1;
+        this.spawnIn = Math.max(this.spawnIn, 3.25);
+      } else if (this.spawnIn <= 0) {
+        this.spawnWaveEnemy(false);
+        this.spawnIn = 3.22 - this.sectorIndex * 0.16 - (this.wave - 1) * 0.11;
+      }
       return;
     }
     if (this.enemies.length || this.pickups.length) return;
-    if (this.wave === Flight.waves) {
-      this.phase = "briefing";
-      this.events.push({ type: "boss" });
-      return;
-    }
-    this.wave += 1;
-    this.spawned = 0;
-    this.spawnIn = 1.7;
-    this.events.push({ type: "wave" });
+    this.hostile = [];
+    this.shots = [];
+    if (this.sectorAnswers < QUESTIONS_PER_SECTOR) this.openQuestion("station");
+    else this.showBossBriefing();
   }
 
-  spawnWaveEnemy() {
-    const positions = [
-      [242, 98, 372, 185, 312, 110, 280],
-      [123, 358, 241, 330, 145, 383, 234],
-      [342, 151, 258, 114, 350, 222, 400],
-    ];
-    const slot = this.spawned;
-    const carrier = slot === 1 || slot === 4;
-    const x = positions[this.wave - 1][slot];
+  spawnWaveEnemy(carrier) {
+    const slot = this.spawned++;
+    const regularLanes = [207, 98, 372, 185, 306, 110, 272, 390, 146, 246, 104, 353];
+    const carrierLanes = [242, 165, 313, 111, 365, 232];
+    const anchor = carrier
+      ? carrierLanes[(this.carriers + this.sectorIndex) % carrierLanes.length]
+      : regularLanes[(slot * 5 + this.sectorIndex * 3) % regularLanes.length];
     this.enemies.push({
-      x, anchor: x, y: -31, age: 0, seed: slot * 1.8,
-      carrier, hp: carrier ? 3 : slot > 3 && this.wave > 1 ? 2 : 1,
-      size: carrier ? 27 : 21,
-      fireIn: carrier ? 2.6 : 1.65 + (slot % 3) * 0.36,
+      x: anchor, anchor, y: -30, age: 0, seed: slot * 1.75, carrier,
+      hp: carrier ? 3 + Math.floor(this.sectorIndex / 2) : 1 + Number(this.sectorIndex > 1 && slot % 3 === 0),
+      size: carrier ? 27 : 20,
+      fireIn: carrier ? 2.65 : 1.58 + (slot % 3) * 0.35,
     });
-    this.spawned += 1;
-    this.spawnIn = 1.52 - 0.13 * (this.wave - 1);
   }
 
   updateEnemies(dt) {
     for (const enemy of this.enemies) {
       enemy.age += dt;
-      enemy.x = enemy.anchor + Math.sin(enemy.age * 1.38 + enemy.seed) * (enemy.carrier ? 26 : 43);
-      enemy.y += (enemy.carrier ? 57 : 98 + this.wave * 7) * dt;
-      if (enemy.carrier && enemy.y > 340) enemy.y += 55 * dt;
+      const sway = enemy.carrier ? 23 : 39 + this.sectorIndex * 3;
+      enemy.x = enemy.anchor + Math.sin(enemy.age * 1.3 + enemy.seed) * sway;
+      enemy.y += (enemy.carrier ? 63 : 110 + this.sectorIndex * 7) * dt;
+      if (enemy.carrier && enemy.y > 327) enemy.y += 64 * dt;
       enemy.fireIn -= dt;
-      if (enemy.fireIn <= 0 && enemy.y > 48 && enemy.y < 427 && enemy.y < this.player.y - 55) {
-        this.shootAtPlayer(enemy.x, enemy.y + 17, 160 + 22 * this.wave);
-        enemy.fireIn = enemy.carrier ? 1.9 : 2.35;
+      if (enemy.fireIn <= 0 && enemy.y > 48 && enemy.y < 315 && enemy.y < this.player.y - 140) {
+        const speed = 151 + 11 * this.sectorIndex + 6 * this.wave;
+        if (enemy.carrier) this.shootAtPlayer(enemy.x, enemy.y + 15, speed);
+        else this.fireFan(enemy.x, enemy.y + 15, 1, speed, Math.sin(enemy.seed) * 0.24);
+        enemy.fireIn = enemy.carrier ? 2.37 : 2.74;
       }
     }
     this.enemies = this.enemies.filter(enemy => enemy.y <= Flight.height + enemy.size);
     if (this.boss) this.updateBoss(dt);
   }
 
-  beginBoss() {
-    if (this.phase !== "briefing") return;
-    const hard = this.correct < Flight.standardBossAt;
-    const hp = hard ? 78 : 47;
-    this.boss = { x: 240, y: -68, age: 0, hp, maxHp: hp, hard, fireIn: 2.5, volley: 0 };
-    this.hostile = [];
-    this.shots = [];
-    this.player.shield = 1.35;
+  showBossBriefing() {
+    this.phase = "briefing";
+    this.events.push({ type: "briefing" });
+  }
+
+  beginBoss(restore = false) {
+    if (this.phase !== "briefing" && !restore) return;
+    if (!restore) this.bossLoadout = this.lines;
+    const hard = this.hardBoss;
+    const hp = Math.round(this.tune.hp * (hard ? 1.47 : 1));
+    this.clearArena();
+    this.player.shield = 2.4;
+    this.boss = {
+      x: 240, y: -62, age: 0, hp, maxHp: hp, hard,
+      fireIn: 2.55, volley: 0,
+    };
     this.phase = "flight";
   }
 
   updateBoss(dt) {
     const boss = this.boss;
+    const { pattern, fan, cadence } = this.tune;
     boss.age += dt;
-    boss.y = Math.min(124, boss.y + 145 * dt);
-    boss.x = 240 + Math.sin(boss.age * (boss.hard ? 0.89 : 0.68)) * (boss.hard ? 138 : 119);
+    boss.y = Math.min(125, boss.y + 138 * dt);
+    const stride = (boss.hard ? 0.77 : 0.66) + this.sectorIndex * 0.11;
+    boss.x = 240 + Math.sin(boss.age * stride) * (102 + this.sectorIndex * 7);
     boss.fireIn -= dt;
     if (boss.fireIn > 0 || boss.y < 96) return;
 
-    const speed = boss.hard ? 233 : 180;
-    const count = boss.hard ? 7 : 5;
-    const tilt = Math.sin(boss.volley * 1.8) * 0.21;
+    const speed = (boss.hard ? 208 : 164) + this.sectorIndex * 14;
+    const count = fan + (boss.hard ? 2 : 0);
+    const sweep = Math.sin(boss.volley * 0.88) * 0.44;
+    const tilt = pattern === "sweep" ? sweep : Math.sin(boss.volley * 1.48) * 0.17;
+    if (pattern === "cross" && boss.volley % 2 === 0) {
+      this.fireFan(boss.x - 34, boss.y + 26, 3, speed, 0.2);
+      this.fireFan(boss.x + 34, boss.y + 26, 3, speed, -0.2);
+    } else {
+      this.fireFan(boss.x, boss.y + 30, count, speed, tilt);
+    }
+    if (boss.hard || (pattern === "flagship" && boss.volley % 2 === 1)) {
+      this.shootAtPlayer(boss.x, boss.y + 35, speed + 31);
+    }
+    boss.volley += 1;
+    const rest = boss.volley % 3 === 0 ? (boss.hard ? 0.58 : 1.45) : 0;
+    boss.fireIn = cadence * (boss.hard ? 0.74 : 1) + rest;
+  }
+
+  fireFan(x, y, count, speed, tilt) {
     for (let i = 0; i < count; i += 1) {
-      const angle = (i - (count - 1) / 2) * 0.226 + tilt;
+      const spread = i - (count - 1) / 2;
+      const angle = spread * 0.218 + tilt;
       this.hostile.push({
-        x: boss.x + (i - (count - 1) / 2) * 11, y: boss.y + 31,
+        x: x + spread * 9, y,
         vx: Math.sin(angle) * speed, vy: Math.cos(angle) * speed, radius: 7, aimed: false,
       });
     }
-    if (boss.hard) this.shootAtPlayer(boss.x, boss.y + 40, 265);
-    boss.volley += 1;
-    boss.fireIn = boss.hard ? 0.92 : 1.36;
   }
 
   shootAtPlayer(x, y, speed) {
@@ -176,34 +239,43 @@ class Flight {
 
   updateShots(dt) {
     for (const shot of this.shots) {
-      shot.y -= 540 * dt;
+      shot.x += shot.vx * dt;
+      shot.y -= 562 * dt;
       const enemy = this.enemies.find(item => item.hp > 0 && Math.abs(item.x - shot.x) < item.size
         && Math.abs(item.y - shot.y) < item.size);
       if (enemy) {
         shot.spent = true;
         enemy.hp -= 1;
-        if (enemy.hp === 0) this.destroyEnemy(enemy);
+        if (!enemy.hp) this.destroyEnemy(enemy);
         continue;
       }
       const boss = this.boss;
-      if (!boss || boss.hp <= 0 || boss.y < 65 || Math.abs(boss.x - shot.x) >= 57
+      if (!boss || boss.hp <= 0 || boss.y < 66 || Math.abs(boss.x - shot.x) >= 57
         || Math.abs(boss.y - shot.y) >= 32) continue;
       shot.spent = true;
-      boss.hp -= 1;
-      if (boss.hp === 0) {
-        this.phase = "won";
-        this.burst(boss.x, boss.y, "gold", 1.3);
-        this.events.push({ type: "won" });
-      } else if (boss.hp % 4 === 0) {
-        this.burst(shot.x, shot.y, "gold", 0.23);
-      }
+      boss.hp = Math.max(0, boss.hp - (shot.single && !boss.hard ? 2 : 1));
+      if (boss.hp === 0) this.finishBoss();
+      else if (boss.hp % 6 === 0) this.burst(shot.x, shot.y, "gold", 0.23);
     }
-    this.shots = this.shots.filter(shot => !shot.spent && shot.y > -10);
+    this.shots = this.shots.filter(shot => !shot.spent && shot.y > -10 && shot.x > -15 && shot.x < Flight.width + 15);
     this.enemies = this.enemies.filter(enemy => enemy.hp > 0);
   }
 
+  finishBoss() {
+    this.burst(this.boss.x, this.boss.y, "gold", 1.1);
+    this.history.push(this.sectorCorrect);
+    this.phase = this.sectorIndex === lessonRoute.length - 1 ? "won" : "sector-clear";
+    this.events.push({ type: this.phase });
+  }
+
+  nextSector() {
+    if (this.phase !== "sector-clear") return;
+    this.setSector(this.sectorIndex + 1);
+    this.phase = "flight";
+    this.events.push({ type: "sector" });
+  }
+
   destroyEnemy(enemy) {
-    this.kills += 1;
     this.burst(enemy.x, enemy.y, enemy.carrier ? "aqua" : "gold");
     if (enemy.carrier) {
       this.pickups.push({ x: enemy.x, y: enemy.y, age: 0, held: 0 });
@@ -217,11 +289,10 @@ class Flight {
     for (const bullet of this.hostile) {
       bullet.x += bullet.vx * dt;
       bullet.y += bullet.vy * dt;
-      if (near(bullet, player, 9 + bullet.radius)) {
-        bullet.spent = true;
-        this.hit();
-        if (this.phase !== "flight") break;
-      }
+      if (!near(bullet, player, 9 + bullet.radius)) continue;
+      bullet.spent = true;
+      this.hit();
+      if (this.phase !== "flight") break;
     }
     if (this.phase === "flight" && this.enemies.some(enemy => near(enemy, player, enemy.size + 5))) {
       this.hit();
@@ -235,7 +306,7 @@ class Flight {
     if (this.phase !== "flight" || player.shield > 0) return;
     this.lives -= 1;
     this.lines = 1;
-    player.shield = 1.65;
+    player.shield = 1.85;
     this.burst(player.x, player.y, "red", 0.62);
     if (this.lives === 0) {
       this.phase = "lost";
@@ -249,36 +320,71 @@ class Flight {
     if (this.phase !== "flight") return;
     for (const pickup of this.pickups) {
       pickup.age += dt;
-      const y = pickup.y;
-      if (y < 508) pickup.y += (y < 370 ? 118 : 73) * dt;
-      else if ((pickup.held += dt) > 2.0) pickup.y += 85 * dt;
-      if (pickup.y > 448 && Math.abs(pickup.x - this.player.x) < 58) {
-        pickup.x += clamp(this.player.x - pickup.x, -105 * dt, 105 * dt);
+      if (pickup.y < 508) pickup.y += (pickup.y < 364 ? 123 : 80) * dt;
+      else if ((pickup.held += dt) > 2.05) pickup.y += 87 * dt;
+      if (pickup.y > 421 && Math.abs(pickup.x - this.player.x) < 62) {
+        pickup.x += clamp(this.player.x - pickup.x, -110 * dt, 110 * dt);
       }
     }
     this.pickups = this.pickups.filter(pickup => pickup.y < Flight.height + 15);
     const caught = this.pickups.findIndex(pickup => near(pickup, this.player, 31));
-    if (caught >= 0) {
-      this.pickups.splice(caught, 1);
-      this.phase = "quiz";
-      this.events.push({ type: "quiz", index: this.attempts });
-    }
+    if (caught < 0 || this.sectorAnswers >= QUESTIONS_PER_SECTOR) return;
+    this.pickups.splice(caught, 1);
+    this.openQuestion("pickup");
+  }
+
+  openQuestion(source) {
+    this.pending = source;
+    this.phase = "quiz";
+    this.events.push({ type: "quiz" });
   }
 
   answer(correct) {
-    if (this.phase !== "quiz") return 0;
-    this.attempts += 1;
+    if (this.phase !== "quiz") return null;
     this.phase = "answer";
+    const newLine = correct && this.pending === "pickup" && this.lines < Flight.maxLines;
+    this.sectorAnswers += 1;
     if (!correct) {
       this.streak = 0;
-      return 0;
+      return { newLine: false, life: false };
     }
     this.correct += 1;
-    this.lines = 2;
+    this.sectorCorrect += 1;
+    this.lines += Number(newLine);
     this.streak += 1;
-    if (this.streak % Flight.lifeStreak !== 0) return 0;
-    this.lives += 1;
-    return 1;
+    const life = this.streak % Flight.lifeStreak === 0;
+    this.lives += Number(life);
+    return { newLine, life };
+  }
+
+  continueAfterAnswer() {
+    if (this.phase !== "answer") return;
+    const source = this.pending;
+    this.pending = null;
+    if (source === "station") {
+      if (this.sectorAnswers < QUESTIONS_PER_SECTOR) this.openQuestion("station");
+      else this.showBossBriefing();
+      return;
+    }
+    this.player.shield = Math.max(this.player.shield, 0.70);
+    this.phase = "flight";
+  }
+
+  retry() {
+    if (this.phase !== "lost") return;
+    this.lives = Flight.startsWithLives;
+    this.lines = 1;
+    if (this.boss) {
+      this.lines = this.bossLoadout;
+      this.beginBoss(true);
+      return;
+    }
+    const nextQuestionVersion = this.questionVersion + 1;
+    this.correct -= this.sectorCorrect;
+    this.setSector(this.sectorIndex);
+    this.questionVersion = nextQuestionVersion;
+    this.streak = 0;
+    this.phase = "flight";
   }
 
   burst(x, y, color, time = 0.48) {
@@ -287,7 +393,7 @@ class Flight {
 
   advanceEffects(dt) {
     for (const effect of this.effects) effect.time -= dt;
-    this.effects = this.effects.filter(effect => effect.time > 0);
+    if (this.effects.length) this.effects = this.effects.filter(effect => effect.time > 0);
   }
 }
 

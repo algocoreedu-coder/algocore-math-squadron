@@ -6,6 +6,7 @@ const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
 const keys = new Set();
 const options = [...document.querySelectorAll("[data-option]")];
 const streakDots = [...$("streak-track").children];
+const routeSteps = [...$("route-list").children];
 const quiz = $("quiz");
 const help = $("help");
 const pauseButton = $("pause-button");
@@ -13,13 +14,15 @@ const launch = $("start-button");
 const fullscreen = $("fullscreen-button");
 const directions = new Set(["arrowleft", "arrowright", "arrowup", "arrowdown", "a", "d", "w", "s"]);
 const fixedStep = 1 / 90;
+const totalQuestions = lessonRoute.length * QUESTIONS_PER_SECTOR;
 
 let touch = null;
 let autoFire = false;
-let previousRuns = -1;
-let questions = [];
 let question = null;
 let displayedStats = "";
+let displayedBoss = "";
+let startedAt = null;
+let finishedAt = null;
 let noteUntil = 0;
 let notePriority = 0;
 let lastFrame = 0;
@@ -53,12 +56,22 @@ function startRun() {
   accumulated = 0;
   flight.reset();
   flight.start();
-  questions = deckForRun(++previousRuns);
+  startedAt = performance.now();
+  finishedAt = null;
   question = null;
   noteUntil = 0;
   notePriority = 0;
   $("stage-note").hidden = true;
   refreshOverlay();
+  refreshStats();
+  updateClock(performance.now());
+  focusField();
+}
+
+function startFlying() {
+  question = null;
+  refreshOverlay();
+  refreshStats();
   focusField();
 }
 
@@ -67,19 +80,46 @@ function refreshOverlay() {
   pauseButton.disabled = phase !== "flight" && phase !== "paused";
   pauseButton.setAttribute("aria-label", phase === "paused" ? "Tiếp tục" : "Tạm dừng");
   pauseButton.firstElementChild.textContent = phase === "paused" ? "▶" : "Ⅱ";
+  $("restart-button").hidden = phase !== "lost";
+  const recap = $("sector-results");
+  recap.hidden = phase !== "won";
+  if (phase === "won") {
+    recap.replaceChildren(...lessonRoute.map((sector, index) => {
+      const item = document.createElement("li");
+      const score = document.createElement("strong");
+      score.textContent = `${flight.history[index]}/${QUESTIONS_PER_SECTOR}`;
+      item.append(sector.recap, score);
+      return item;
+    }));
+  }
+  const progress = `Chặng ${flight.sectorIndex + 1} / ${lessonRoute.length}`;
+  const cleared = flight.history.length;
+  const next = lessonRoute[flight.sectorIndex + 1];
+  const result = `Đúng ${flight.correct}/${totalQuestions} câu · hạ ${cleared}/${lessonRoute.length} boss.`;
   const screens = {
-    ready: ["Nhiệm vụ 01", "Bảo vệ quần đảo", "Hạ máy bay mang dấu ×2, nhặt vật phẩm rồi giải Toán để nâng cấp hỏa lực.", "Xuất kích"],
+    ready: ["Phiên ôn · Khoảng 30 phút", "Bảo vệ quần đảo", "Bay qua bốn chặng, giải 24 câu Toán và đấu bốn boss.", "Bắt đầu chặng 1"],
     paused: ["Đang tạm dừng", "Nghỉ một nhịp", "Tiếp tục khi em đã sẵn sàng.", "Bay tiếp"],
     briefing: [
-      "Chạm trán cuối",
-      flight.correct >= Flight.standardBossAt ? "Boss chuẩn xuất hiện" : "Boss khó xuất hiện",
-      flight.correct >= Flight.standardBossAt
-        ? `Em đã đúng ${flight.correct}/6 câu. Chuẩn bị né đạn và bắn trúng boss.`
-        : `Em đã đúng ${flight.correct}/6 câu. Boss khó có nhiều máu hơn và bắn dày hơn.`,
+      progress + (flight.hardBoss ? " · Boss khó" : " · Boss chuẩn"),
+      flight.sector.boss,
+      `Đúng ${flight.sectorCorrect}/${QUESTIONS_PER_SECTOR} câu trong chặng. ` +
+        (flight.hardBoss ? "Boss khó có nhiều máu và bắn dày hơn." : "Em đã đủ điểm để gặp boss chuẩn."),
       "Đánh boss",
     ],
-    lost: ["Nhiệm vụ kết thúc", "Hết mạng", `Em đã hạ ${flight.kills} máy bay và trả lời đúng ${flight.correct}/6 câu.`, "Chơi lại"],
-    won: ["Hoàn thành nhiệm vụ", "Đã hạ boss!", `Em còn ${flight.lives} mạng và đã trả lời đúng ${flight.correct}/6 câu.`, "Chơi lại"],
+    "sector-clear": [
+      `Đã hạ ${flight.sector.boss}`,
+      "Qua chặng " + (flight.sectorIndex + 1),
+      `Đúng ${flight.sectorCorrect}/${QUESTIONS_PER_SECTOR} câu. Tiếp theo là ${next?.name ?? ""}.`,
+      "Sang chặng " + (flight.sectorIndex + 2),
+      flight.sector.coach,
+    ],
+    lost: [
+      progress + " · Lượt chơi kết thúc",
+      "Hết mạng",
+      result,
+      flight.boss ? "Đấu lại boss" : "Chơi lại chặng",
+    ],
+    won: ["Hoàn thành bốn chặng", "Đã hạ boss cuối!", result, "Chơi từ đầu", flight.sector.coach],
   };
   const screen = screens[phase];
   $("stage-overlay").hidden = !screen;
@@ -88,36 +128,56 @@ function refreshOverlay() {
   $("mission-title").textContent = screen[1];
   $("mission-copy").textContent = screen[2];
   launch.firstChild.nodeValue = screen[3] + " ";
+  const coach = $("coach-prompt");
+  coach.hidden = !screen[4];
+  coach.textContent = screen[4] || "";
 }
 
 function refreshStats() {
-  const { lives, lines, correct, streak, wave, boss } = flight;
-  const snapshot = [lives, lines, correct, streak, wave, Boolean(boss)].join("|");
+  const { lives, lines, correct, sectorCorrect, streak, wave, sectorIndex, boss, history } = flight;
+  const snapshot = [lives, lines, correct, sectorCorrect, streak, wave, sectorIndex, Boolean(boss), history.length].join("|");
   if (snapshot !== displayedStats) {
     displayedStats = snapshot;
     $("lives-hearts").textContent = "♥ ".repeat(Math.min(lives, 4)).trim() || "♡ ♡ ♡";
     $("lives-number").textContent = lives + " mạng";
     $("lane-count").textContent = lines;
-    $("round-label").textContent = boss ? "Boss" : `Đợt ${wave} / ${Flight.waves}`;
-    $("correct-count").textContent = correct;
+    $("round-label").textContent = `${sectorIndex + 1}/${lessonRoute.length} · ${boss ? "Boss" : `Đợt ${wave}/${Flight.waveCount}`}`;
+    $("sector-kicker").textContent = `Chặng ${sectorIndex + 1} / ${lessonRoute.length}`;
+    $("sector-name").textContent = flight.sector.name;
+    $("sector-skill").textContent = flight.sector.skill;
+    $("correct-count").textContent = sectorCorrect;
     $("streak-count").textContent = streak;
-    $("compact-correct").textContent = `${correct}/6 đúng`;
+    $("compact-correct").textContent = `${sectorCorrect}/${QUESTIONS_PER_SECTOR} đúng`;
     $("compact-streak").textContent = `Chuỗi ${streak}`;
-    $("boss-progress").value = Math.min(correct, Flight.standardBossAt);
-    $("boss-goal").textContent = correct >= Flight.standardBossAt
+    $("boss-progress").value = Math.min(sectorCorrect, BOSS_QUALIFY_AT);
+    $("boss-goal").textContent = !flight.hardBoss
       ? "Đã đủ số câu đúng để gặp boss chuẩn."
-      : "Đúng ít nhất 5 câu để gặp boss chuẩn.";
+      : `Đúng ${BOSS_QUALIFY_AT}/${QUESTIONS_PER_SECTOR} câu trong chặng để gặp boss chuẩn.`;
+    $("campaign-score").textContent = `${correct}/${totalQuestions} câu đúng · ${history.length}/${lessonRoute.length} boss`;
+    routeSteps.forEach((step, index) => {
+      step.dataset.cleared = String(index < history.length);
+      if (index === sectorIndex) step.setAttribute("aria-current", "step");
+      else step.removeAttribute("aria-current");
+    });
     const remaining = streak % Flight.lifeStreak;
     const rewardProgress = streak > 0 && remaining === 0 ? Flight.lifeStreak : remaining;
     streakDots.forEach((dot, index) => dot.classList.toggle("earned", index < rewardProgress));
   }
-  $("boss-hud").hidden = !boss || flight.phase === "won";
-  if (boss) {
-    $("boss-name").textContent = boss.hard ? "Boss khó" : "Boss chuẩn";
+  $("boss-hud").hidden = !boss || boss.hp <= 0;
+  const bossStats = boss ? `${sectorIndex}:${boss.hp}:${boss.maxHp}` : "";
+  if (boss && bossStats !== displayedBoss) {
+    $("boss-name").textContent = `${flight.sector.boss} · ${boss.hard ? "Khó" : "Chuẩn"}`;
     $("boss-value").textContent = `${boss.hp} / ${boss.maxHp}`;
     $("boss-health").max = boss.maxHp;
     $("boss-health").value = boss.hp;
   }
+  displayedBoss = bossStats;
+}
+
+function updateClock(now) {
+  const seconds = startedAt === null ? 0 : Math.max(0, Math.floor(((finishedAt ?? now) - startedAt) / 1000));
+  const label = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
+  if ($("session-clock").textContent !== label) $("session-clock").textContent = label;
 }
 
 function note(message, time = 2600, priority = 0) {
@@ -129,16 +189,18 @@ function note(message, time = 2600, priority = 0) {
   notePriority = priority;
 }
 
-function showQuestion(index) {
+function showQuestion() {
   clearInput();
   refreshOverlay();
-  question = questions[index];
-  $("quiz-count").textContent = `Câu ${index + 1} / ${questions.length}`;
-  $("quiz-title").textContent = question.estimate ? "Ước lượng tích" : "Tính tích chính xác";
+  const round = flight.sectorAnswers;
+  question = sectorQuestion(flight.sectorIndex, round, flight.questionVersion);
+  $("quiz-source").textContent = flight.pending === "station" ? "Trạm ôn trước boss" : "Vật phẩm nâng cấp";
+  $("quiz-count").textContent = `Câu ${round + 1} / ${QUESTIONS_PER_SECTOR}`;
+  $("quiz-title").textContent = question.title;
   $("equation").textContent = question.equation;
-  $("quiz-instruction").textContent = question.estimate
-    ? "Làm tròn thừa số lớn đến hàng trăm gần nhất rồi tính."
-    : "Tính kết quả của phép nhân và chọn một đáp án.";
+  $("quiz-instruction").textContent = question.instruction;
+  $("reported-answer").textContent = question.mistaken;
+  $("reported-answer").hidden = !question.mistaken;
   options.forEach((button, index) => {
     button.lastElementChild.textContent = formatNumber(question.options[index]);
     button.disabled = false;
@@ -146,14 +208,15 @@ function showQuestion(index) {
   });
   $("quiz-feedback").hidden = true;
   $("continue-button").hidden = true;
-  quiz.showModal();
+  $("continue-button").firstChild.nodeValue = flight.pending === "station" ? "Tiếp tục " : "Bay tiếp ";
+  if (!quiz.open) quiz.showModal();
   $("quiz-title").focus();
 }
 
 function submitAnswer(index) {
   if (flight.phase !== "quiz") return;
   const correct = question.options[index] === question.answer;
-  const life = flight.answer(correct);
+  const reward = flight.answer(correct);
   options.forEach((button, optionIndex) => {
     button.disabled = true;
     if (question.options[optionIndex] === question.answer) button.dataset.result = "right";
@@ -161,9 +224,12 @@ function submitAnswer(index) {
   });
   const feedback = $("quiz-feedback");
   feedback.dataset.correct = String(correct);
+  const bonus = [];
+  if (reward.newLine) bonus.push(`Đã có ${flight.lines} luồng đạn.`);
+  if (reward.life) bonus.push("Thêm 1 mạng!");
   $("quiz-result").textContent = correct
-    ? (life ? "Hai luồng đạn và thêm 1 mạng!" : "Đúng! Đã có hai luồng đạn.")
-    : "Chưa đúng. Vật phẩm này hết hiệu lực.";
+    ? ["Chính xác!", ...bonus].join(" ")
+    : "Chưa đúng. Em xem lại cách tính bên dưới.";
   $("quiz-explanation").textContent = question.explanation;
   feedback.hidden = false;
   $("continue-button").hidden = false;
@@ -175,20 +241,25 @@ function handleEvents() {
   for (const event of flight.events.splice(0)) {
     switch (event.type) {
       case "drop":
-        note("Vật phẩm ×2 đang rơi");
+        note("Vật phẩm nâng cấp đang rơi");
         break;
       case "quiz":
-        showQuestion(event.index);
+        showQuestion();
         break;
       case "hit":
         note(`Mất một mạng · còn ${flight.lives} mạng · 1 luồng`, 2600, 1);
         break;
       case "wave":
-        note(`Đợt ${flight.wave} / ${Flight.waves}`, 1600, 1);
+        note(`Đợt ${flight.wave} / ${Flight.waveCount}`, 1600, 1);
         break;
-      case "boss":
+      case "sector":
+        note(flight.sector.name, 1500, 1);
+        break;
+      case "briefing":
+      case "sector-clear":
       case "won":
       case "lost":
+        if (event.type === "won") finishedAt = performance.now();
         clearInput();
         $("stage-note").hidden = true;
         noteUntil = 0;
@@ -210,10 +281,11 @@ function frame(now) {
     accumulated -= fixedStep;
   }
   handleEvents();
-  if ((flight.phase === "won" || flight.phase === "lost") && flight.effects.length > 0) {
+  if (["won", "lost", "sector-clear"].includes(flight.phase) && flight.effects.length > 0) {
     flight.advanceEffects(delta);
   }
   refreshStats();
+  updateClock(now);
   if (noteUntil && now >= noteUntil) {
     $("stage-note").hidden = true;
     noteUntil = 0;
@@ -241,12 +313,18 @@ launch.addEventListener("click", () => {
     togglePause();
   } else if (flight.phase === "briefing") {
     flight.beginBoss();
-    refreshOverlay();
-    focusField();
+    startFlying();
+  } else if (flight.phase === "sector-clear") {
+    flight.nextSector();
+    startFlying();
+  } else if (flight.phase === "lost") {
+    flight.retry();
+    startFlying();
   } else {
     startRun();
   }
 });
+$("restart-button").addEventListener("click", startRun);
 
 pauseButton.addEventListener("click", togglePause);
 $("auto-fire").addEventListener("click", event => {
@@ -268,9 +346,9 @@ options.forEach((button, index) => button.addEventListener("click", () => submit
 quiz.addEventListener("cancel", event => event.preventDefault());
 $("continue-button").addEventListener("click", () => {
   quiz.close();
-  flight.resume();
-  refreshOverlay();
-  focusField();
+  flight.continueAfterAnswer();
+  if (flight.phase === "flight") startFlying();
+  else handleEvents();
 });
 
 document.addEventListener("keydown", event => {

@@ -38,12 +38,31 @@ const bossFrame = [
   ".............0000000.............",
 ];
 
+const bossSilhouettes = {
+  twin: [
+    [4, 5, 6, 2, 0], [6, 3, 2, 2, 2], [3, 8, 9, 8, 0], [4, 9, 7, 6, 1], [6, 9, 3, 6, 2],
+    [5, 17, 6, 4, 0], [6, 20, 4, 3, 5], [11, 11, 7, 3, 3], [15, 11, 2, 2, 4],
+  ],
+  dragon: [
+    [1, 10, 7, 4, 0], [2, 11, 7, 2, 1], [4, 9, 3, 2, 2], [6, 7, 4, 5, 0], [7, 8, 3, 4, 1],
+    [8, 5, 5, 5, 3], [9, 5, 2, 2, 2], [10, 15, 6, 5, 1], [12, 18, 5, 3, 0], [13, 19, 2, 4, 5],
+    [19, 17, 3, 6, 3], [20, 21, 1, 3, 5],
+  ],
+  flagship: [
+    [0, 9, 16, 9, 0], [1, 10, 15, 7, 1], [2, 10, 13, 2, 2], [4, 7, 8, 2, 1],
+    [4, 6, 3, 2, 4], [9, 7, 2, 2, 4], [4, 18, 6, 3, 0], [5, 20, 4, 2, 5],
+    [14, 17, 4, 4, 0], [15, 20, 2, 3, 5], [17, 3, 5, 3, 0], [18, 2, 3, 3, 2],
+  ],
+};
+
 const colors = {
   player: ["#0b2436", "#409eae", "#c6fff1", "#174968", "#7ae9ed", "#ffe493"],
   regular: ["#321939", "#b54868", "#ffac9f", "#772d57", "#ffcead", "#fff18d"],
   carrier: ["#1a3b39", "#93a34c", "#fff298", "#657939", "#ffc775", "#dffcb0"],
-  boss: ["#191d3b", "#754f9a", "#cdbde9", "#442b67", "#deabff", "#ffbe66"],
-  hard: ["#281c36", "#a74c62", "#fde394", "#65476d", "#ff94ad", "#ffe998"],
+  manta: ["#191d3b", "#754f9a", "#cdbde9", "#442b67", "#deabff", "#ffbe66"],
+  twin: ["#18233d", "#4679ab", "#9ddcf6", "#364578", "#c6feef", "#fbde85"],
+  dragon: ["#22293d", "#7b8551", "#dbe49b", "#45736a", "#c4fff1", "#ffd486"],
+  flagship: ["#152743", "#406b9b", "#badff1", "#43577f", "#b5fcfc", "#fff190"],
 };
 
 function sprite(rows, palette) {
@@ -59,6 +78,23 @@ function sprite(rows, palette) {
   return image;
 }
 
+function bossSprite(type) {
+  const palette = colors[type];
+  const core = sprite(bossFrame, palette);
+  if (!bossSilhouettes[type]) return core;
+  const image = document.createElement("canvas");
+  image.width = 42;
+  image.height = 25;
+  const ctx = image.getContext("2d");
+  ctx.drawImage(core, Math.floor((image.width - core.width) / 2), 3);
+  for (const [x, y, width, height, color] of bossSilhouettes[type]) {
+    ctx.fillStyle = palette[color];
+    ctx.fillRect(x, y, width, height);
+    ctx.fillRect(image.width - x - width, y, width, height);
+  }
+  return image;
+}
+
 class FlightView {
   constructor(canvas) {
     this.ctx = canvas.getContext("2d");
@@ -68,8 +104,10 @@ class FlightView {
       player: sprite(airframe, colors.player),
       regular: sprite(airframe, colors.regular),
       carrier: sprite(airframe, colors.carrier),
-      boss: sprite(bossFrame, colors.boss),
-      hard: sprite(bossFrame, colors.hard),
+      manta: bossSprite("manta"),
+      twin: bossSprite("twin"),
+      dragon: bossSprite("dragon"),
+      flagship: bossSprite("flagship"),
     };
     const H = Flight.height;
     this.shade = this.ctx.createLinearGradient(0, 0, 0, H);
@@ -104,10 +142,14 @@ class FlightView {
     }
     for (const item of flight.enemies) {
       this.drawAircraft(item.carrier ? "carrier" : "regular", item.x, item.y, item.carrier ? 61 : 49, true);
-      if (item.carrier) this.label("×2", item.x, item.y - 29);
+      if (item.carrier) this.label("+", item.x, item.y - 29);
     }
     if (flight.boss?.hp > 0) {
-      this.drawAircraft(flight.boss.hard ? "hard" : "boss", flight.boss.x, flight.boss.y, 147, true);
+      const colors = ["manta", "twin", "dragon", "flagship"];
+      const width = [128, 141, 148, 162][flight.sectorIndex];
+      const boss = flight.boss;
+      if (boss.hard) this.drawBossHalo(boss.x, boss.y, width);
+      this.drawAircraft(colors[flight.sectorIndex], boss.x, boss.y, width, true);
     }
     for (const bullet of flight.hostile) this.drawHostile(bullet);
     for (const shot of flight.shots) this.drawShot(shot);
@@ -163,11 +205,22 @@ class FlightView {
       ctx.stroke();
     }
     this.drawAircraft("player", player.x, player.y, 70);
-    if (lines === 2) {
+    if (lines > 1) {
       ctx.fillStyle = "#fff4ab";
-      ctx.fillRect(player.x - 19, player.y - 13, 5, 6);
-      ctx.fillRect(player.x + 14, player.y - 13, 5, 6);
+      for (const offset of laneOffsets[lines - 1]) {
+        const x = player.x + offset * .79;
+        ctx.fillRect(x - 2.5, player.y - 13, 5, 6);
+      }
     }
+  }
+
+  drawBossHalo(x, y, width) {
+    const { ctx } = this;
+    ctx.fillStyle = "#f07f9c33";
+    ctx.fillRect(x - width / 2 - 8, y - 17, width + 16, 37);
+    ctx.fillStyle = "#ffcb8a";
+    ctx.fillRect(x - width / 2 - 5, y - 12, 4, 4);
+    ctx.fillRect(x + width / 2 + 1, y - 12, 4, 4);
   }
 
   drawShot(shot) {
@@ -212,7 +265,7 @@ class FlightView {
     ctx.fillRect(x - 13, y - 13, 26, 26);
     ctx.fillStyle = "#fff3b1";
     ctx.font = "bold 17px Consolas, monospace";
-    ctx.fillText("×2", x, y + 1);
+    ctx.fillText("+", x, y + 1);
   }
 
   drawEffect(effect, reducedMotion) {

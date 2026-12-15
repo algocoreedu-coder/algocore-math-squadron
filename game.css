@@ -103,7 +103,22 @@ h1 {
 }
 h1 span { display: block; color: var(--mint) }
 .subtitle { margin: 10px 0 0; color: #d5e7ef; font-size: 14px; font-weight: 670 }
-.field-notes { margin-top: 32px; padding: 16px 13px; border-block: 1px solid #3c5b73; background: #10203664 }
+.campaign-length { margin: 8px 0 0; color: var(--gold); font-size: 11px; font-weight: 710 }
+.route-list {
+  display: grid;
+  gap: 5px;
+  margin: 15px 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 690;
+}
+.route-list li { display: flex; align-items: center; gap: 9px; padding: 5px 8px; border: 1px solid transparent; border-radius: 4px }
+.route-list li span { color: #a9c9dc; font: 750 10px/1 var(--mono) }
+.route-list li[aria-current="step"] { background: #19364c; border-color: #6295a4; color: #f1fff8 }
+.route-list li[data-cleared="true"] span { color: var(--mint) }
+.field-notes { margin-top: 17px; padding: 13px; border-block: 1px solid #3c5b73; background: #10203664 }
 .field-notes h2, .status-header h2 { margin: 0; font-size: 15px; font-weight: 800; line-height: 1.3 }
 .field-notes p { color: var(--muted); margin: 11px 0 0; font-size: 11px; line-height: 1.6; font-weight: 580 }
 .field-notes p > span { display: inline-flex; flex-wrap: nowrap; margin-right: 4px }
@@ -187,6 +202,11 @@ canvas {
 .mission-card h2 { margin: 7px 0; font-size: clamp(24px, 3.1vw, 38px); font-weight: 800; line-height: 1.07; letter-spacing: -.047em }
 .mission-card p:not(.eyebrow) { max-width: 32ch; margin: 8px auto 13px; color: #d0e4f0; font-size: 11.5px; font-weight: 570; line-height: 1.6 }
 .mission-card .primary { min-width: 148px }
+.mission-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px }
+.mission-card .coach-prompt { padding: 8px; border-block: 1px solid #426a7b; color: #d9eeed; font-weight: 620 }
+.sector-results { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; margin: 10px auto 12px; padding: 0; list-style: none; max-width: 330px }
+.sector-results li { display: flex; align-items: center; justify-content: space-between; gap: 5px; padding: 6px; border: 1px solid #426278; border-radius: 4px; background: #1b354b; color: #d9eaf5; font-size: 10px; font-weight: 650 }
+.sector-results strong { color: #b6f9df; font: 760 12px/1 var(--mono) }
 .deck { min-height: 47px; color: #d0e5ef; border-radius: 0 0 7px 7px; font: 750 11px/1 var(--mono); text-transform: uppercase; letter-spacing: .06em }
 .deck strong { font-size: 17px; color: #fff1ac }
 .deck button { min-height: 33px; padding: 5px 10px; font-family: var(--body); letter-spacing: normal; font-size: 10.5px }
@@ -223,6 +243,7 @@ canvas {
 .status-header { padding: 14px 12px 12px }
 .status-header .eyebrow { font-size: 9.5px; color: #a8ecd8 }
 .status-header h2 { margin-top: 4px }
+.sector-skill { margin: 5px 0 0; color: var(--muted); font-size: 10.5px; line-height: 1.55; font-weight: 590 }
 .status-item { padding: 12px; border-top: 1px solid #395a71 }
 .stat-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; color: #dbedf6; font-size: 11px; font-weight: 740 }
 .stat-row strong { color: #f6fff9; font-size: 22px; line-height: 1; font-weight: 800 }
@@ -251,6 +272,7 @@ progress::-moz-progress-bar { background: #8ce7ce }
 .streak-track i.earned { background: #ffd582; border-color: #fff0ae }
 .pickup-note { display: flex; align-items: start; gap: 8px }
 .pickup-note p { margin: 0 }
+.class-clock .stat-row strong { font: 800 17px/1 var(--mono) }
 .pickup-badge {
   flex: none;
   display: grid;
@@ -289,6 +311,7 @@ progress::-moz-progress-bar { background: #8ce7ce }
   letter-spacing: -.045em;
   line-height: 1.1 !important;
 }
+.dialog .reported-answer { margin: 8px 0 0; color: #ffdd98; font-weight: 730 }
 .dialog-separator { color: #7daac0 }
 .options { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 6px; margin-top: 13px }
 .option {
@@ -330,14 +353,15 @@ progress::-moz-progress-bar { background: #8ce7ce }
   .intro .eyebrow { font-size: 9px }
   h1 { margin: 2px 0 4px; font-size: clamp(27px, 7vw, 36px) }
   h1 span { display: inline }
-  .intro .subtitle, .field-notes { display: none }
+  .intro .subtitle, .field-notes, .route-list { display: none }
+  .campaign-length { display: inline-block; margin: 1px 6px 0 0; font-size: 9px }
   .practice-link { margin: 0 0 1px; font-size: 9px; min-height: 22px }
   .arcade { padding: 3px; border-radius: 8px }
   .instrument-bar { min-height: 40px }
   .deck { min-height: 41px }
   .deck .mini-stats { display: flex; gap: 9px; font-size: 9px; letter-spacing: 0 }
   .status-panel { display: grid; grid-template-columns: 1fr 1fr }
-  .status-header, .pickup-note { grid-column: 1 / -1 }
+  .status-header, .pickup-note, .class-clock { grid-column: 1 / -1 }
   .status-header { padding: 8px 10px 7px }
   .status-header h2 { font-size: 13px }
   .status-item:nth-child(3) { border-left: 1px solid #395a71 }
@@ -349,6 +373,7 @@ progress::-moz-progress-bar { background: #8ce7ce }
   .round-label { font-size: 9px }
   .mission-card p:not(.eyebrow) { font-size: 10.5px }
   .mission-card .primary { min-height: 40px }
+  .sector-results li { font-size: 9px; padding-inline: 5px }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition: none !important }

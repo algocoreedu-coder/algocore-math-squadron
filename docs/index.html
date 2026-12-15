@@ -114,7 +114,22 @@ h1 {
 }
 h1 span { display: block; color: var(--mint) }
 .subtitle { margin: 10px 0 0; color: #d5e7ef; font-size: 14px; font-weight: 670 }
-.field-notes { margin-top: 32px; padding: 16px 13px; border-block: 1px solid #3c5b73; background: #10203664 }
+.campaign-length { margin: 8px 0 0; color: var(--gold); font-size: 11px; font-weight: 710 }
+.route-list {
+  display: grid;
+  gap: 5px;
+  margin: 15px 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 690;
+}
+.route-list li { display: flex; align-items: center; gap: 9px; padding: 5px 8px; border: 1px solid transparent; border-radius: 4px }
+.route-list li span { color: #a9c9dc; font: 750 10px/1 var(--mono) }
+.route-list li[aria-current="step"] { background: #19364c; border-color: #6295a4; color: #f1fff8 }
+.route-list li[data-cleared="true"] span { color: var(--mint) }
+.field-notes { margin-top: 17px; padding: 13px; border-block: 1px solid #3c5b73; background: #10203664 }
 .field-notes h2, .status-header h2 { margin: 0; font-size: 15px; font-weight: 800; line-height: 1.3 }
 .field-notes p { color: var(--muted); margin: 11px 0 0; font-size: 11px; line-height: 1.6; font-weight: 580 }
 .field-notes p > span { display: inline-flex; flex-wrap: nowrap; margin-right: 4px }
@@ -198,6 +213,11 @@ canvas {
 .mission-card h2 { margin: 7px 0; font-size: clamp(24px, 3.1vw, 38px); font-weight: 800; line-height: 1.07; letter-spacing: -.047em }
 .mission-card p:not(.eyebrow) { max-width: 32ch; margin: 8px auto 13px; color: #d0e4f0; font-size: 11.5px; font-weight: 570; line-height: 1.6 }
 .mission-card .primary { min-width: 148px }
+.mission-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px }
+.mission-card .coach-prompt { padding: 8px; border-block: 1px solid #426a7b; color: #d9eeed; font-weight: 620 }
+.sector-results { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; margin: 10px auto 12px; padding: 0; list-style: none; max-width: 330px }
+.sector-results li { display: flex; align-items: center; justify-content: space-between; gap: 5px; padding: 6px; border: 1px solid #426278; border-radius: 4px; background: #1b354b; color: #d9eaf5; font-size: 10px; font-weight: 650 }
+.sector-results strong { color: #b6f9df; font: 760 12px/1 var(--mono) }
 .deck { min-height: 47px; color: #d0e5ef; border-radius: 0 0 7px 7px; font: 750 11px/1 var(--mono); text-transform: uppercase; letter-spacing: .06em }
 .deck strong { font-size: 17px; color: #fff1ac }
 .deck button { min-height: 33px; padding: 5px 10px; font-family: var(--body); letter-spacing: normal; font-size: 10.5px }
@@ -234,6 +254,7 @@ canvas {
 .status-header { padding: 14px 12px 12px }
 .status-header .eyebrow { font-size: 9.5px; color: #a8ecd8 }
 .status-header h2 { margin-top: 4px }
+.sector-skill { margin: 5px 0 0; color: var(--muted); font-size: 10.5px; line-height: 1.55; font-weight: 590 }
 .status-item { padding: 12px; border-top: 1px solid #395a71 }
 .stat-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; color: #dbedf6; font-size: 11px; font-weight: 740 }
 .stat-row strong { color: #f6fff9; font-size: 22px; line-height: 1; font-weight: 800 }
@@ -262,6 +283,7 @@ progress::-moz-progress-bar { background: #8ce7ce }
 .streak-track i.earned { background: #ffd582; border-color: #fff0ae }
 .pickup-note { display: flex; align-items: start; gap: 8px }
 .pickup-note p { margin: 0 }
+.class-clock .stat-row strong { font: 800 17px/1 var(--mono) }
 .pickup-badge {
   flex: none;
   display: grid;
@@ -300,6 +322,7 @@ progress::-moz-progress-bar { background: #8ce7ce }
   letter-spacing: -.045em;
   line-height: 1.1 !important;
 }
+.dialog .reported-answer { margin: 8px 0 0; color: #ffdd98; font-weight: 730 }
 .dialog-separator { color: #7daac0 }
 .options { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 6px; margin-top: 13px }
 .option {
@@ -341,14 +364,15 @@ progress::-moz-progress-bar { background: #8ce7ce }
   .intro .eyebrow { font-size: 9px }
   h1 { margin: 2px 0 4px; font-size: clamp(27px, 7vw, 36px) }
   h1 span { display: inline }
-  .intro .subtitle, .field-notes { display: none }
+  .intro .subtitle, .field-notes, .route-list { display: none }
+  .campaign-length { display: inline-block; margin: 1px 6px 0 0; font-size: 9px }
   .practice-link { margin: 0 0 1px; font-size: 9px; min-height: 22px }
   .arcade { padding: 3px; border-radius: 8px }
   .instrument-bar { min-height: 40px }
   .deck { min-height: 41px }
   .deck .mini-stats { display: flex; gap: 9px; font-size: 9px; letter-spacing: 0 }
   .status-panel { display: grid; grid-template-columns: 1fr 1fr }
-  .status-header, .pickup-note { grid-column: 1 / -1 }
+  .status-header, .pickup-note, .class-clock { grid-column: 1 / -1 }
   .status-header { padding: 8px 10px 7px }
   .status-header h2 { font-size: 13px }
   .status-item:nth-child(3) { border-left: 1px solid #395a71 }
@@ -360,6 +384,7 @@ progress::-moz-progress-bar { background: #8ce7ce }
   .round-label { font-size: 9px }
   .mission-card p:not(.eyebrow) { font-size: 10.5px }
   .mission-card .primary { min-height: 40px }
+  .sector-results li { font-size: 9px; padding-inline: 5px }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition: none !important }
@@ -383,6 +408,13 @@ progress::-moz-progress-bar { background: #8ce7ce }
       <p class="eyebrow">Stage 6 / Unit 10</p>
       <h1 id="game-title" lang="en"><span>Math</span> Squadron</h1>
       <p class="subtitle">Phi đội Toán học</p>
+      <p class="campaign-length">Phiên ôn khoảng 30 phút</p>
+      <ol class="route-list" id="route-list" aria-label="Bốn chặng bay">
+        <li aria-current="step"><span>01</span> Vịnh ước lượng</li>
+        <li><span>02</span> Eo biển giá trị hàng</li>
+        <li><span>03</span> Quần đảo kiểm lỗi</li>
+        <li><span>04</span> Vịnh tổng ôn</li>
+      </ol>
       <div class="field-notes">
         <h2>Điều khiển</h2>
         <p><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span> hoặc phím mũi tên</p>
@@ -398,7 +430,7 @@ progress::-moz-progress-bar { background: #8ce7ce }
           <span id="lives-hearts" aria-hidden="true">♥ ♥ ♥</span>
           <span id="lives-number">3 mạng</span>
         </div>
-        <span class="round-label" id="round-label">Đợt 1 / 3</span>
+        <span class="round-label" id="round-label">1/4 · Đợt 1/3</span>
         <button class="mini-button" id="pause-button" type="button" disabled aria-label="Tạm dừng"><span aria-hidden="true">Ⅱ</span></button>
       </div>
       <div class="stage" id="stage">
@@ -411,10 +443,15 @@ progress::-moz-progress-bar { background: #8ce7ce }
         <div class="stage-note" id="stage-note" role="status" hidden></div>
         <div class="stage-overlay" id="stage-overlay">
           <div class="mission-card">
-            <p class="eyebrow" id="mission-kicker">Nhiệm vụ 01</p>
+            <p class="eyebrow" id="mission-kicker">Phiên ôn · Khoảng 30 phút</p>
             <h2 id="mission-title">Bảo vệ quần đảo</h2>
-            <p id="mission-copy">Hạ máy bay mang dấu ×2, nhặt vật phẩm rồi giải Toán để nâng cấp hỏa lực.</p>
-            <button class="primary" id="start-button" type="button">Xuất kích <span aria-hidden="true">→</span></button>
+            <p id="mission-copy">Bay qua bốn chặng, giải 24 câu Toán và đấu bốn boss.</p>
+            <ul class="sector-results" id="sector-results" aria-label="Kết quả theo nội dung" hidden></ul>
+            <p class="coach-prompt" id="coach-prompt" hidden></p>
+            <div class="mission-actions">
+              <button class="primary" id="start-button" type="button">Bắt đầu chặng 1 <span aria-hidden="true">→</span></button>
+              <button class="ghost" id="restart-button" type="button" hidden>Chơi từ đầu</button>
+            </div>
           </div>
         </div>
       </div>
@@ -427,13 +464,14 @@ progress::-moz-progress-bar { background: #8ce7ce }
 
     <aside class="status-panel" aria-label="Tiến độ nhiệm vụ">
       <div class="status-header">
-        <p class="eyebrow">Estimate &amp; Match</p>
-        <h2>Nhật ký chuyến bay</h2>
+        <p class="eyebrow" id="sector-kicker">Chặng 1 / 4</p>
+        <h2 id="sector-name">Vịnh ước lượng</h2>
+        <p class="sector-skill" id="sector-skill">Làm tròn đến hàng trăm rồi ước lượng tích.</p>
       </div>
       <div class="status-item">
-        <div class="stat-row"><span>Câu đúng</span><strong><span id="correct-count">0</span><small> / 6</small></strong></div>
-        <progress id="boss-progress" value="0" max="5" aria-label="Câu đúng để gặp boss chuẩn"></progress>
-        <p id="boss-goal">Đúng ít nhất 5 câu để gặp boss chuẩn.</p>
+        <div class="stat-row"><span>Câu đúng trong chặng</span><strong><span id="correct-count">0</span><small> / 6</small></strong></div>
+        <progress id="boss-progress" value="0" max="5" aria-label="Câu đúng trong chặng để gặp boss chuẩn"></progress>
+        <p id="boss-goal">Đúng 5/6 câu trong chặng để gặp boss chuẩn.</p>
       </div>
       <div class="status-item">
         <div class="stat-row"><span>Chuỗi đúng</span><strong><span id="streak-count">0</span><small> câu</small></strong></div>
@@ -441,17 +479,22 @@ progress::-moz-progress-bar { background: #8ce7ce }
         <p>5 câu đúng liên tiếp được +1 mạng.</p>
       </div>
       <div class="status-item pickup-note">
-        <span class="pickup-badge" aria-hidden="true">×2</span>
-        <p>Nhặt vật phẩm và trả lời đúng để có hai luồng đạn. Trúng đạn mất một mạng và về một luồng.</p>
+        <span class="pickup-badge" aria-hidden="true">+</span>
+        <p>Nhặt vật phẩm và trả lời đúng để thêm một luồng đạn, tối đa 5. Trúng đạn mất một mạng và về một luồng.</p>
+      </div>
+      <div class="status-item class-clock">
+        <div class="stat-row"><span>Đã ôn</span><strong id="session-clock" aria-label="Thời gian đã ôn">0:00</strong></div>
+        <p id="campaign-score">0/24 câu đúng · 0/4 boss</p>
       </div>
     </aside>
   </main>
 
   <dialog id="quiz" class="dialog quiz" aria-labelledby="quiz-title">
-    <p class="eyebrow">Nâng cấp ×2 <span class="dialog-separator">/</span> <span id="quiz-count">Câu 1</span></p>
+    <p class="eyebrow"><span id="quiz-source">Vật phẩm nâng cấp</span> <span class="dialog-separator">/</span> <span id="quiz-count">Câu 1 / 6</span></p>
     <h2 id="quiz-title" tabindex="-1">Ước lượng tích</h2>
-    <p class="equation" id="equation"></p>
     <p id="quiz-instruction"></p>
+    <p class="equation" id="equation"></p>
+    <p class="reported-answer" id="reported-answer" hidden></p>
     <div class="options" aria-label="Đáp án">
       <button type="button" class="option" data-option="0"><kbd>1</kbd><span></span></button>
       <button type="button" class="option" data-option="1"><kbd>2</kbd><span></span></button>
@@ -465,73 +508,190 @@ progress::-moz-progress-bar { background: #8ce7ce }
     <h2 id="help-title">Cách chơi</h2>
     <ol>
       <li>Dùng phím mũi tên hoặc WASD để lái. Giữ Space để bắn. Trên điện thoại, chạm và kéo trong vùng bay để lái và bắn.</li>
-      <li>Hạ máy bay có dấu <strong>×2</strong> rồi lái qua vật phẩm rơi. Trận đấu dừng để em giải một câu Toán. Đúng thì có hai luồng đạn.</li>
+      <li>Hạ máy bay có dấu <strong>+</strong> rồi lái qua vật phẩm rơi. Khi trả lời đúng, em thêm một luồng đạn, tối đa năm luồng. Cảnh bay tạm dừng để em có thời gian tính.</li>
       <li>Trúng đạn hoặc va chạm mất một mạng và đưa hỏa lực về một luồng. Hết mạng thì thua. Năm câu đúng liên tiếp cộng một mạng.</li>
-      <li>Qua ba đợt bay sẽ gặp boss. Đúng ít nhất năm trong sáu câu sẽ gặp boss chuẩn. Boss khó có nhiều máu hơn và bắn dày hơn.</li>
+      <li>Mỗi chặng có sáu câu. Câu chưa làm sẽ xuất hiện ở trạm ôn trước boss và vẫn tính vào điểm chặng. Đúng từ năm câu sẽ gặp boss chuẩn. Boss khó có nhiều máu hơn và bắn dày hơn.</li>
+      <li>Hạ boss để mở chặng kế tiếp. Hết mạng thì lượt đó kết thúc. Nút chơi lại ở chặng hiện tại giúp em tiếp tục phần ôn.</li>
     </ol>
     <form method="dialog"><button class="primary" type="submit">Đã hiểu</button></form>
   </dialog>
 
   <script>
-const cards = [
-  [1782, 4, [6_800, 7_200, 7_128], [7_128, 6_828, 71_280]],
-  [3096, 7, [21_700, 21_000, 21_672], [21_607, 21_072, 21_672]],
-  [2407, 6, [14_442, 14_100, 14_400], [14_042, 14_442, 14_402]],
-  [4719, 3, [14_157, 14_100, 15_000], [14_027, 14_157, 14_547]],
-  [5643, 8, [45_144, 44_800, 45_600], [45_144, 45_104, 45_414]],
-  [7106, 5, [35_500, 35_530, 36_000], [35_503, 35_300, 35_530]],
-];
-
+const QUESTIONS_PER_SECTOR = 6;
+const BOSS_QUALIFY_AT = 5;
 const formatNumber = new Intl.NumberFormat("en-GB").format;
 
-function deckForRun(previousRuns) {
-  return cards.map(([factor, multiplier, estimates, products], index) => {
-    const estimate = (index + previousRuns) % 2 === 0;
-    const rounded = Math.round(factor / 100) * 100;
-    const answer = (estimate ? rounded : factor) * multiplier;
-    return {
-      estimate,
-      equation: `${formatNumber(factor)} × ${multiplier}`,
-      options: estimate ? estimates : products,
-      answer,
-      explanation: estimate
-        ? `${formatNumber(factor)} làm tròn thành ${formatNumber(rounded)}. ${formatNumber(rounded)} × ${multiplier} = ${formatNumber(answer)}.`
-        : `${formatNumber(factor)} × ${multiplier} = ${formatNumber(answer)}.`,
-    };
-  });
+const lessonRoute = [
+  {
+    name: "Vịnh ước lượng",
+    recap: "Ước lượng",
+    skill: "Làm tròn đến hàng trăm rồi ước lượng tích.",
+    boss: "Cá Đuối",
+    coach: "Em đã làm tròn số nào? Vì sao em chọn mốc đó?",
+    problems: [
+      [1782, 4, "estimate"], [3096, 7, "estimate"], [651, 3, "estimate"],
+      [5643, 8, "estimate"], [4249, 6, "estimate"], [8968, 5, "estimate"],
+    ],
+  },
+  {
+    name: "Eo biển giá trị hàng",
+    recap: "Tính tích",
+    skill: "Tính tích chính xác và theo dõi số nhớ.",
+    boss: "Song Dực",
+    coach: "Chọn một bước nhớ và nói rõ chữ số đó có giá trị gì.",
+    problems: [
+      [1406, 7, "product"], [2407, 6, "product"], [4719, 3, "product"],
+      [2736, 5, "product"], [7106, 5, "product"], [3984, 6, "product"],
+    ],
+  },
+  {
+    name: "Quần đảo kiểm lỗi",
+    recap: "Sửa lỗi",
+    skill: "Tìm tích đúng và giải thích lỗi giá trị hàng.",
+    boss: "Hải Long",
+    coach: "Chỉ ra một lỗi đặt tính. Giá trị ước lượng giúp em kiểm tra ra sao?",
+    problems: [
+      [1205, 6, "repair", 7200, "5 × 6 = 30 đơn vị. Đổi thành 3 chục và ghi 3 ở hàng chục."],
+      [1304, 6, "repair", 7804, "4 × 6 = 24 đơn vị. Viết 4 và chuyển 2 chục sang cột hàng chục."],
+      [2028, 4, "repair", 8102, "8 × 4 = 32 đơn vị. Lấy 2 chục × 4 rồi cộng 3 chục được 11 chục."],
+      [3045, 5, "repair", 15205, "5 × 5 = 25 đơn vị. Lấy 4 chục × 5 rồi cộng 2 chục được 22 chục."],
+      [1609, 8, "repair", 12802, "9 × 8 = 72 đơn vị. Lấy 0 chục × 8 rồi cộng 7 chục được 7 chục."],
+      [4521, 3, "repair", 135630, "4,521 gần 4,500. Tích xấp xỉ 13,500 nên 135,630 quá lớn."],
+    ],
+  },
+  {
+    name: "Vịnh tổng ôn",
+    recap: "Tổng ôn",
+    skill: "Phân biệt ước lượng với tích chính xác.",
+    boss: "Hạm đội Lam",
+    coach: "Giải thích vì sao một tích chính xác có thể lớn hơn hoặc nhỏ hơn ước lượng.",
+    problems: [
+      [1968, 4, "estimate"], [2704, 6, "product"], [4365, 7, "estimate"],
+      [5812, 4, "product"], [6450, 8, "estimate"], [9059, 6, "product"],
+    ],
+  },
+];
+
+const questionTypes = {
+  estimate: {
+    title: "Ước lượng tích",
+    instruction: "Làm tròn thừa số lớn đến hàng trăm gần nhất rồi nhân.",
+  },
+  product: {
+    title: "Tính tích chính xác",
+    instruction: "Đặt tính hoặc tách theo hàng rồi chọn tích chính xác.",
+  },
+  repair: {
+    title: "Sửa lỗi phép nhân",
+    instruction: "Một bạn ghi kết quả bên dưới. Hãy chọn tích đúng.",
+  },
+};
+
+function alternateProblem(type, index, version) {
+  const factor = 1024 + (index * 977 + version * 209) % 8200;
+  const multiplier = 3 + (index * 5) % 7;
+  return [factor, multiplier, type, type === "repair" ? factor * multiplier - 10 : undefined];
 }
+
+function makeQuestion(problem, index) {
+  const [factor, multiplier, type, mistaken, reason] = problem;
+  const rounded = Math.round(factor / 100) * 100;
+  const product = factor * multiplier;
+  const estimate = rounded * multiplier;
+  const answer = type === "estimate" ? estimate : product;
+  const thousands = Math.floor(factor / 1000) * 1000;
+  const below = Math.floor(factor / 100) * 100;
+  const otherHundred = below === rounded ? below + 100 : below;
+  const wrong = type === "estimate"
+    ? [otherHundred * multiplier, product, thousands * multiplier, estimate + 200 * multiplier]
+    : [mistaken, estimate, product - 100, product + 10];
+  const options = [...new Set(wrong.filter(value => Number.isInteger(value) && value > 0 && value !== answer))].slice(0, 2);
+  options.splice((index * 7 + 1) % 3, 0, answer);
+
+  let explanation = `${formatNumber(factor)} × ${multiplier} = ${formatNumber(product)}.`;
+  if (type === "estimate") {
+    explanation = `${formatNumber(factor)} làm tròn thành ${formatNumber(rounded)}. ${formatNumber(rounded)} × ${multiplier} = ${formatNumber(estimate)}.`;
+  } else if (reason) {
+    explanation += " " + reason;
+  } else {
+    const high = Math.floor(factor / 100) * 100;
+    const low = factor - high;
+    explanation = `Tách ${formatNumber(factor)} = ${formatNumber(high)} + ${low}. Hai tích riêng là ${formatNumber(high * multiplier)} và ${formatNumber(low * multiplier)}. Cộng lại được ${formatNumber(product)}.`;
+  }
+
+  return {
+    ...questionTypes[type],
+    equation: `${formatNumber(factor)} × ${multiplier}`,
+    mistaken: mistaken ? `Bạn viết ${formatNumber(mistaken)}.` : "",
+    options,
+    answer,
+    explanation,
+  };
+}
+
+function sectorQuestion(sector, round, version) {
+  const offset = sector * QUESTIONS_PER_SECTOR + round;
+  const original = lessonRoute[sector].problems[round];
+  const problem = version ? alternateProblem(original[2], offset, version) : original;
+  return makeQuestion(problem, offset);
+}
+
+const laneOffsets = [[0], [-15, 15], [-23, 0, 23], [-30, -10, 10, 30], [-37, -19, 0, 19, 37]];
+
+const sectorFlight = [
+  { firstCarrier: 5, spacing: 11, duration: 69, hp: 68, cadence: 1.62, fan: 3, pattern: "fan" },
+  { firstCarrier: 5, spacing: 12, duration: 75, hp: 83, cadence: 1.52, fan: 4, pattern: "cross" },
+  { firstCarrier: 6, spacing: 12, duration: 76, hp: 103, cadence: 1.42, fan: 5, pattern: "sweep" },
+  { firstCarrier: 6, spacing: 13, duration: 82, hp: 124, cadence: 1.32, fan: 5, pattern: "flagship" },
+];
 
 class Flight {
   static width = 480;
   static height = 640;
-  static waves = 3;
-  static standardBossAt = 5;
+  static maxLines = laneOffsets.length;
   static lifeStreak = 5;
+  static startsWithLives = 3;
+  static waveCount = 3;
 
   constructor() {
     this.reset();
   }
 
   reset() {
-    this.phase = "ready";
-    this.wave = 1;
-    this.spawned = 0;
-    this.spawnIn = 0.7;
     this.elapsed = 0;
     this.distance = 0;
-    this.lives = 3;
-    this.lines = 1;
     this.correct = 0;
-    this.attempts = 0;
+    this.events = [];
+    this.history = [];
+    this.lives = Flight.startsWithLives;
+    this.lines = 1;
     this.streak = 0;
-    this.kills = 0;
-    this.player = { x: 240, y: 554, reload: 0, shield: 0 };
+    this.setSector(0);
+    this.phase = "ready";
+  }
+
+  setSector(index) {
+    this.sectorIndex = index;
+    this.sectorTime = 0;
+    this.spawned = 0;
+    this.carriers = 0;
+    this.spawnIn = 1;
+    this.wave = 1;
+    this.sectorCorrect = 0;
+    this.sectorAnswers = 0;
+    this.pending = null;
+    this.bossLoadout = 1;
+    this.questionVersion = 0;
+    this.clearArena();
+  }
+
+  clearArena() {
+    this.player = { x: 240, y: 552, reload: 0, shield: 0.9 };
     this.enemies = [];
     this.shots = [];
     this.hostile = [];
     this.pickups = [];
     this.effects = [];
-    this.events = [];
     this.boss = null;
   }
 
@@ -544,14 +704,25 @@ class Flight {
   }
 
   resume() {
-    if (this.phase === "answer") this.player.shield = Math.max(this.player.shield, 0.78);
-    if (this.phase === "paused" || this.phase === "answer") this.phase = "flight";
+    if (this.phase === "paused") this.phase = "flight";
+  }
+
+  get sector() {
+    return lessonRoute[this.sectorIndex];
+  }
+
+  get tune() {
+    return sectorFlight[this.sectorIndex];
+  }
+
+  get hardBoss() {
+    return this.sectorCorrect < BOSS_QUALIFY_AT;
   }
 
   update(dt, input) {
     if (this.phase !== "flight") return;
     this.elapsed += dt;
-    this.distance = (this.distance + dt * (this.boss ? 13 : 43)) % 608;
+    this.distance = (this.distance + dt * (this.boss ? 16 : 45)) % 608;
     this.movePlayer(dt, input);
     this.updateEnemies(dt);
     this.updateShots(dt);
@@ -563,113 +734,140 @@ class Flight {
 
   movePlayer(dt, { x = 0, y = 0, target = null, fire = false }) {
     const player = this.player;
-    let dx = x;
-    let dy = y;
-    let distance = Infinity;
-    if (target) {
-      dx = target.x - player.x;
-      dy = target.y - player.y;
-      distance = Math.hypot(dx, dy);
-    }
-    const magnitude = Math.hypot(dx, dy) || 1;
-    const travel = Math.min(distance, 310 * dt);
-    player.x = clamp(player.x + (dx / magnitude) * travel, 22, Flight.width - 22);
-    player.y = clamp(player.y + (dy / magnitude) * travel, 240, Flight.height - 32);
+    const dx = target ? target.x - player.x : x;
+    const dy = target ? target.y - player.y : y;
+    const magnitude = Math.hypot(dx, dy);
+    const travel = Math.min(target ? magnitude : Infinity, 310 * dt);
+    player.x = clamp(player.x + (dx / (magnitude || 1)) * travel, 22, Flight.width - 22);
+    player.y = clamp(player.y + (dy / (magnitude || 1)) * travel, 236, Flight.height - 32);
     player.shield = Math.max(0, player.shield - dt);
-    player.reload -= dt;
-    if (fire && player.reload <= 0) {
-      const offsets = this.lines === 2 ? [-17, 17] : [0];
-      for (const offset of offsets) this.shots.push({ x: player.x + offset, y: player.y - 21 });
-      player.reload = this.lines === 2 ? 0.16 : 0.20;
+    player.reload = Math.max(0, player.reload - dt);
+    if (!fire || player.reload > 0) return;
+
+    for (const offset of laneOffsets[this.lines - 1]) {
+      this.shots.push({ x: player.x + offset, y: player.y - 21, vx: offset * 1.4, single: this.lines === 1 });
     }
+    player.reload = this.lines === 1 ? 0.21 : 0.17;
   }
 
   advanceMission(dt) {
     if (this.phase !== "flight" || this.boss) return;
-    if (this.spawned < 7) {
+    this.sectorTime += dt;
+    const { firstCarrier, spacing, duration } = this.tune;
+    const wave = Math.min(Flight.waveCount, 1 + Math.floor(this.sectorTime / (duration / Flight.waveCount)));
+    if (wave > this.wave) {
+      this.wave = wave;
+      this.events.push({ type: "wave" });
+    }
+    if (this.sectorTime < duration) {
       this.spawnIn -= dt;
-      if (this.spawnIn <= 0) this.spawnWaveEnemy();
+      if (this.carriers < QUESTIONS_PER_SECTOR && this.sectorTime >= firstCarrier + this.carriers * spacing) {
+        this.spawnWaveEnemy(true);
+        this.carriers += 1;
+        this.spawnIn = Math.max(this.spawnIn, 3.25);
+      } else if (this.spawnIn <= 0) {
+        this.spawnWaveEnemy(false);
+        this.spawnIn = 3.22 - this.sectorIndex * 0.16 - (this.wave - 1) * 0.11;
+      }
       return;
     }
     if (this.enemies.length || this.pickups.length) return;
-    if (this.wave === Flight.waves) {
-      this.phase = "briefing";
-      this.events.push({ type: "boss" });
-      return;
-    }
-    this.wave += 1;
-    this.spawned = 0;
-    this.spawnIn = 1.7;
-    this.events.push({ type: "wave" });
+    this.hostile = [];
+    this.shots = [];
+    if (this.sectorAnswers < QUESTIONS_PER_SECTOR) this.openQuestion("station");
+    else this.showBossBriefing();
   }
 
-  spawnWaveEnemy() {
-    const positions = [
-      [242, 98, 372, 185, 312, 110, 280],
-      [123, 358, 241, 330, 145, 383, 234],
-      [342, 151, 258, 114, 350, 222, 400],
-    ];
-    const slot = this.spawned;
-    const carrier = slot === 1 || slot === 4;
-    const x = positions[this.wave - 1][slot];
+  spawnWaveEnemy(carrier) {
+    const slot = this.spawned++;
+    const regularLanes = [207, 98, 372, 185, 306, 110, 272, 390, 146, 246, 104, 353];
+    const carrierLanes = [242, 165, 313, 111, 365, 232];
+    const anchor = carrier
+      ? carrierLanes[(this.carriers + this.sectorIndex) % carrierLanes.length]
+      : regularLanes[(slot * 5 + this.sectorIndex * 3) % regularLanes.length];
     this.enemies.push({
-      x, anchor: x, y: -31, age: 0, seed: slot * 1.8,
-      carrier, hp: carrier ? 3 : slot > 3 && this.wave > 1 ? 2 : 1,
-      size: carrier ? 27 : 21,
-      fireIn: carrier ? 2.6 : 1.65 + (slot % 3) * 0.36,
+      x: anchor, anchor, y: -30, age: 0, seed: slot * 1.75, carrier,
+      hp: carrier ? 3 + Math.floor(this.sectorIndex / 2) : 1 + Number(this.sectorIndex > 1 && slot % 3 === 0),
+      size: carrier ? 27 : 20,
+      fireIn: carrier ? 2.65 : 1.58 + (slot % 3) * 0.35,
     });
-    this.spawned += 1;
-    this.spawnIn = 1.52 - 0.13 * (this.wave - 1);
   }
 
   updateEnemies(dt) {
     for (const enemy of this.enemies) {
       enemy.age += dt;
-      enemy.x = enemy.anchor + Math.sin(enemy.age * 1.38 + enemy.seed) * (enemy.carrier ? 26 : 43);
-      enemy.y += (enemy.carrier ? 57 : 98 + this.wave * 7) * dt;
-      if (enemy.carrier && enemy.y > 340) enemy.y += 55 * dt;
+      const sway = enemy.carrier ? 23 : 39 + this.sectorIndex * 3;
+      enemy.x = enemy.anchor + Math.sin(enemy.age * 1.3 + enemy.seed) * sway;
+      enemy.y += (enemy.carrier ? 63 : 110 + this.sectorIndex * 7) * dt;
+      if (enemy.carrier && enemy.y > 327) enemy.y += 64 * dt;
       enemy.fireIn -= dt;
-      if (enemy.fireIn <= 0 && enemy.y > 48 && enemy.y < 427 && enemy.y < this.player.y - 55) {
-        this.shootAtPlayer(enemy.x, enemy.y + 17, 160 + 22 * this.wave);
-        enemy.fireIn = enemy.carrier ? 1.9 : 2.35;
+      if (enemy.fireIn <= 0 && enemy.y > 48 && enemy.y < 315 && enemy.y < this.player.y - 140) {
+        const speed = 151 + 11 * this.sectorIndex + 6 * this.wave;
+        if (enemy.carrier) this.shootAtPlayer(enemy.x, enemy.y + 15, speed);
+        else this.fireFan(enemy.x, enemy.y + 15, 1, speed, Math.sin(enemy.seed) * 0.24);
+        enemy.fireIn = enemy.carrier ? 2.37 : 2.74;
       }
     }
     this.enemies = this.enemies.filter(enemy => enemy.y <= Flight.height + enemy.size);
     if (this.boss) this.updateBoss(dt);
   }
 
-  beginBoss() {
-    if (this.phase !== "briefing") return;
-    const hard = this.correct < Flight.standardBossAt;
-    const hp = hard ? 78 : 47;
-    this.boss = { x: 240, y: -68, age: 0, hp, maxHp: hp, hard, fireIn: 2.5, volley: 0 };
-    this.hostile = [];
-    this.shots = [];
-    this.player.shield = 1.35;
+  showBossBriefing() {
+    this.phase = "briefing";
+    this.events.push({ type: "briefing" });
+  }
+
+  beginBoss(restore = false) {
+    if (this.phase !== "briefing" && !restore) return;
+    if (!restore) this.bossLoadout = this.lines;
+    const hard = this.hardBoss;
+    const hp = Math.round(this.tune.hp * (hard ? 1.47 : 1));
+    this.clearArena();
+    this.player.shield = 2.4;
+    this.boss = {
+      x: 240, y: -62, age: 0, hp, maxHp: hp, hard,
+      fireIn: 2.55, volley: 0,
+    };
     this.phase = "flight";
   }
 
   updateBoss(dt) {
     const boss = this.boss;
+    const { pattern, fan, cadence } = this.tune;
     boss.age += dt;
-    boss.y = Math.min(124, boss.y + 145 * dt);
-    boss.x = 240 + Math.sin(boss.age * (boss.hard ? 0.89 : 0.68)) * (boss.hard ? 138 : 119);
+    boss.y = Math.min(125, boss.y + 138 * dt);
+    const stride = (boss.hard ? 0.77 : 0.66) + this.sectorIndex * 0.11;
+    boss.x = 240 + Math.sin(boss.age * stride) * (102 + this.sectorIndex * 7);
     boss.fireIn -= dt;
     if (boss.fireIn > 0 || boss.y < 96) return;
 
-    const speed = boss.hard ? 233 : 180;
-    const count = boss.hard ? 7 : 5;
-    const tilt = Math.sin(boss.volley * 1.8) * 0.21;
+    const speed = (boss.hard ? 208 : 164) + this.sectorIndex * 14;
+    const count = fan + (boss.hard ? 2 : 0);
+    const sweep = Math.sin(boss.volley * 0.88) * 0.44;
+    const tilt = pattern === "sweep" ? sweep : Math.sin(boss.volley * 1.48) * 0.17;
+    if (pattern === "cross" && boss.volley % 2 === 0) {
+      this.fireFan(boss.x - 34, boss.y + 26, 3, speed, 0.2);
+      this.fireFan(boss.x + 34, boss.y + 26, 3, speed, -0.2);
+    } else {
+      this.fireFan(boss.x, boss.y + 30, count, speed, tilt);
+    }
+    if (boss.hard || (pattern === "flagship" && boss.volley % 2 === 1)) {
+      this.shootAtPlayer(boss.x, boss.y + 35, speed + 31);
+    }
+    boss.volley += 1;
+    const rest = boss.volley % 3 === 0 ? (boss.hard ? 0.58 : 1.45) : 0;
+    boss.fireIn = cadence * (boss.hard ? 0.74 : 1) + rest;
+  }
+
+  fireFan(x, y, count, speed, tilt) {
     for (let i = 0; i < count; i += 1) {
-      const angle = (i - (count - 1) / 2) * 0.226 + tilt;
+      const spread = i - (count - 1) / 2;
+      const angle = spread * 0.218 + tilt;
       this.hostile.push({
-        x: boss.x + (i - (count - 1) / 2) * 11, y: boss.y + 31,
+        x: x + spread * 9, y,
         vx: Math.sin(angle) * speed, vy: Math.cos(angle) * speed, radius: 7, aimed: false,
       });
     }
-    if (boss.hard) this.shootAtPlayer(boss.x, boss.y + 40, 265);
-    boss.volley += 1;
-    boss.fireIn = boss.hard ? 0.92 : 1.36;
   }
 
   shootAtPlayer(x, y, speed) {
@@ -679,34 +877,43 @@ class Flight {
 
   updateShots(dt) {
     for (const shot of this.shots) {
-      shot.y -= 540 * dt;
+      shot.x += shot.vx * dt;
+      shot.y -= 562 * dt;
       const enemy = this.enemies.find(item => item.hp > 0 && Math.abs(item.x - shot.x) < item.size
         && Math.abs(item.y - shot.y) < item.size);
       if (enemy) {
         shot.spent = true;
         enemy.hp -= 1;
-        if (enemy.hp === 0) this.destroyEnemy(enemy);
+        if (!enemy.hp) this.destroyEnemy(enemy);
         continue;
       }
       const boss = this.boss;
-      if (!boss || boss.hp <= 0 || boss.y < 65 || Math.abs(boss.x - shot.x) >= 57
+      if (!boss || boss.hp <= 0 || boss.y < 66 || Math.abs(boss.x - shot.x) >= 57
         || Math.abs(boss.y - shot.y) >= 32) continue;
       shot.spent = true;
-      boss.hp -= 1;
-      if (boss.hp === 0) {
-        this.phase = "won";
-        this.burst(boss.x, boss.y, "gold", 1.3);
-        this.events.push({ type: "won" });
-      } else if (boss.hp % 4 === 0) {
-        this.burst(shot.x, shot.y, "gold", 0.23);
-      }
+      boss.hp = Math.max(0, boss.hp - (shot.single && !boss.hard ? 2 : 1));
+      if (boss.hp === 0) this.finishBoss();
+      else if (boss.hp % 6 === 0) this.burst(shot.x, shot.y, "gold", 0.23);
     }
-    this.shots = this.shots.filter(shot => !shot.spent && shot.y > -10);
+    this.shots = this.shots.filter(shot => !shot.spent && shot.y > -10 && shot.x > -15 && shot.x < Flight.width + 15);
     this.enemies = this.enemies.filter(enemy => enemy.hp > 0);
   }
 
+  finishBoss() {
+    this.burst(this.boss.x, this.boss.y, "gold", 1.1);
+    this.history.push(this.sectorCorrect);
+    this.phase = this.sectorIndex === lessonRoute.length - 1 ? "won" : "sector-clear";
+    this.events.push({ type: this.phase });
+  }
+
+  nextSector() {
+    if (this.phase !== "sector-clear") return;
+    this.setSector(this.sectorIndex + 1);
+    this.phase = "flight";
+    this.events.push({ type: "sector" });
+  }
+
   destroyEnemy(enemy) {
-    this.kills += 1;
     this.burst(enemy.x, enemy.y, enemy.carrier ? "aqua" : "gold");
     if (enemy.carrier) {
       this.pickups.push({ x: enemy.x, y: enemy.y, age: 0, held: 0 });
@@ -720,11 +927,10 @@ class Flight {
     for (const bullet of this.hostile) {
       bullet.x += bullet.vx * dt;
       bullet.y += bullet.vy * dt;
-      if (near(bullet, player, 9 + bullet.radius)) {
-        bullet.spent = true;
-        this.hit();
-        if (this.phase !== "flight") break;
-      }
+      if (!near(bullet, player, 9 + bullet.radius)) continue;
+      bullet.spent = true;
+      this.hit();
+      if (this.phase !== "flight") break;
     }
     if (this.phase === "flight" && this.enemies.some(enemy => near(enemy, player, enemy.size + 5))) {
       this.hit();
@@ -738,7 +944,7 @@ class Flight {
     if (this.phase !== "flight" || player.shield > 0) return;
     this.lives -= 1;
     this.lines = 1;
-    player.shield = 1.65;
+    player.shield = 1.85;
     this.burst(player.x, player.y, "red", 0.62);
     if (this.lives === 0) {
       this.phase = "lost";
@@ -752,36 +958,71 @@ class Flight {
     if (this.phase !== "flight") return;
     for (const pickup of this.pickups) {
       pickup.age += dt;
-      const y = pickup.y;
-      if (y < 508) pickup.y += (y < 370 ? 118 : 73) * dt;
-      else if ((pickup.held += dt) > 2.0) pickup.y += 85 * dt;
-      if (pickup.y > 448 && Math.abs(pickup.x - this.player.x) < 58) {
-        pickup.x += clamp(this.player.x - pickup.x, -105 * dt, 105 * dt);
+      if (pickup.y < 508) pickup.y += (pickup.y < 364 ? 123 : 80) * dt;
+      else if ((pickup.held += dt) > 2.05) pickup.y += 87 * dt;
+      if (pickup.y > 421 && Math.abs(pickup.x - this.player.x) < 62) {
+        pickup.x += clamp(this.player.x - pickup.x, -110 * dt, 110 * dt);
       }
     }
     this.pickups = this.pickups.filter(pickup => pickup.y < Flight.height + 15);
     const caught = this.pickups.findIndex(pickup => near(pickup, this.player, 31));
-    if (caught >= 0) {
-      this.pickups.splice(caught, 1);
-      this.phase = "quiz";
-      this.events.push({ type: "quiz", index: this.attempts });
-    }
+    if (caught < 0 || this.sectorAnswers >= QUESTIONS_PER_SECTOR) return;
+    this.pickups.splice(caught, 1);
+    this.openQuestion("pickup");
+  }
+
+  openQuestion(source) {
+    this.pending = source;
+    this.phase = "quiz";
+    this.events.push({ type: "quiz" });
   }
 
   answer(correct) {
-    if (this.phase !== "quiz") return 0;
-    this.attempts += 1;
+    if (this.phase !== "quiz") return null;
     this.phase = "answer";
+    const newLine = correct && this.pending === "pickup" && this.lines < Flight.maxLines;
+    this.sectorAnswers += 1;
     if (!correct) {
       this.streak = 0;
-      return 0;
+      return { newLine: false, life: false };
     }
     this.correct += 1;
-    this.lines = 2;
+    this.sectorCorrect += 1;
+    this.lines += Number(newLine);
     this.streak += 1;
-    if (this.streak % Flight.lifeStreak !== 0) return 0;
-    this.lives += 1;
-    return 1;
+    const life = this.streak % Flight.lifeStreak === 0;
+    this.lives += Number(life);
+    return { newLine, life };
+  }
+
+  continueAfterAnswer() {
+    if (this.phase !== "answer") return;
+    const source = this.pending;
+    this.pending = null;
+    if (source === "station") {
+      if (this.sectorAnswers < QUESTIONS_PER_SECTOR) this.openQuestion("station");
+      else this.showBossBriefing();
+      return;
+    }
+    this.player.shield = Math.max(this.player.shield, 0.70);
+    this.phase = "flight";
+  }
+
+  retry() {
+    if (this.phase !== "lost") return;
+    this.lives = Flight.startsWithLives;
+    this.lines = 1;
+    if (this.boss) {
+      this.lines = this.bossLoadout;
+      this.beginBoss(true);
+      return;
+    }
+    const nextQuestionVersion = this.questionVersion + 1;
+    this.correct -= this.sectorCorrect;
+    this.setSector(this.sectorIndex);
+    this.questionVersion = nextQuestionVersion;
+    this.streak = 0;
+    this.phase = "flight";
   }
 
   burst(x, y, color, time = 0.48) {
@@ -790,7 +1031,7 @@ class Flight {
 
   advanceEffects(dt) {
     for (const effect of this.effects) effect.time -= dt;
-    this.effects = this.effects.filter(effect => effect.time > 0);
+    if (this.effects.length) this.effects = this.effects.filter(effect => effect.time > 0);
   }
 }
 
@@ -842,12 +1083,31 @@ const bossFrame = [
   ".............0000000.............",
 ];
 
+const bossSilhouettes = {
+  twin: [
+    [4, 5, 6, 2, 0], [6, 3, 2, 2, 2], [3, 8, 9, 8, 0], [4, 9, 7, 6, 1], [6, 9, 3, 6, 2],
+    [5, 17, 6, 4, 0], [6, 20, 4, 3, 5], [11, 11, 7, 3, 3], [15, 11, 2, 2, 4],
+  ],
+  dragon: [
+    [1, 10, 7, 4, 0], [2, 11, 7, 2, 1], [4, 9, 3, 2, 2], [6, 7, 4, 5, 0], [7, 8, 3, 4, 1],
+    [8, 5, 5, 5, 3], [9, 5, 2, 2, 2], [10, 15, 6, 5, 1], [12, 18, 5, 3, 0], [13, 19, 2, 4, 5],
+    [19, 17, 3, 6, 3], [20, 21, 1, 3, 5],
+  ],
+  flagship: [
+    [0, 9, 16, 9, 0], [1, 10, 15, 7, 1], [2, 10, 13, 2, 2], [4, 7, 8, 2, 1],
+    [4, 6, 3, 2, 4], [9, 7, 2, 2, 4], [4, 18, 6, 3, 0], [5, 20, 4, 2, 5],
+    [14, 17, 4, 4, 0], [15, 20, 2, 3, 5], [17, 3, 5, 3, 0], [18, 2, 3, 3, 2],
+  ],
+};
+
 const colors = {
   player: ["#0b2436", "#409eae", "#c6fff1", "#174968", "#7ae9ed", "#ffe493"],
   regular: ["#321939", "#b54868", "#ffac9f", "#772d57", "#ffcead", "#fff18d"],
   carrier: ["#1a3b39", "#93a34c", "#fff298", "#657939", "#ffc775", "#dffcb0"],
-  boss: ["#191d3b", "#754f9a", "#cdbde9", "#442b67", "#deabff", "#ffbe66"],
-  hard: ["#281c36", "#a74c62", "#fde394", "#65476d", "#ff94ad", "#ffe998"],
+  manta: ["#191d3b", "#754f9a", "#cdbde9", "#442b67", "#deabff", "#ffbe66"],
+  twin: ["#18233d", "#4679ab", "#9ddcf6", "#364578", "#c6feef", "#fbde85"],
+  dragon: ["#22293d", "#7b8551", "#dbe49b", "#45736a", "#c4fff1", "#ffd486"],
+  flagship: ["#152743", "#406b9b", "#badff1", "#43577f", "#b5fcfc", "#fff190"],
 };
 
 function sprite(rows, palette) {
@@ -863,6 +1123,23 @@ function sprite(rows, palette) {
   return image;
 }
 
+function bossSprite(type) {
+  const palette = colors[type];
+  const core = sprite(bossFrame, palette);
+  if (!bossSilhouettes[type]) return core;
+  const image = document.createElement("canvas");
+  image.width = 42;
+  image.height = 25;
+  const ctx = image.getContext("2d");
+  ctx.drawImage(core, Math.floor((image.width - core.width) / 2), 3);
+  for (const [x, y, width, height, color] of bossSilhouettes[type]) {
+    ctx.fillStyle = palette[color];
+    ctx.fillRect(x, y, width, height);
+    ctx.fillRect(image.width - x - width, y, width, height);
+  }
+  return image;
+}
+
 class FlightView {
   constructor(canvas) {
     this.ctx = canvas.getContext("2d");
@@ -872,8 +1149,10 @@ class FlightView {
       player: sprite(airframe, colors.player),
       regular: sprite(airframe, colors.regular),
       carrier: sprite(airframe, colors.carrier),
-      boss: sprite(bossFrame, colors.boss),
-      hard: sprite(bossFrame, colors.hard),
+      manta: bossSprite("manta"),
+      twin: bossSprite("twin"),
+      dragon: bossSprite("dragon"),
+      flagship: bossSprite("flagship"),
     };
     const H = Flight.height;
     this.shade = this.ctx.createLinearGradient(0, 0, 0, H);
@@ -908,10 +1187,14 @@ class FlightView {
     }
     for (const item of flight.enemies) {
       this.drawAircraft(item.carrier ? "carrier" : "regular", item.x, item.y, item.carrier ? 61 : 49, true);
-      if (item.carrier) this.label("×2", item.x, item.y - 29);
+      if (item.carrier) this.label("+", item.x, item.y - 29);
     }
     if (flight.boss?.hp > 0) {
-      this.drawAircraft(flight.boss.hard ? "hard" : "boss", flight.boss.x, flight.boss.y, 147, true);
+      const colors = ["manta", "twin", "dragon", "flagship"];
+      const width = [128, 141, 148, 162][flight.sectorIndex];
+      const boss = flight.boss;
+      if (boss.hard) this.drawBossHalo(boss.x, boss.y, width);
+      this.drawAircraft(colors[flight.sectorIndex], boss.x, boss.y, width, true);
     }
     for (const bullet of flight.hostile) this.drawHostile(bullet);
     for (const shot of flight.shots) this.drawShot(shot);
@@ -967,11 +1250,22 @@ class FlightView {
       ctx.stroke();
     }
     this.drawAircraft("player", player.x, player.y, 70);
-    if (lines === 2) {
+    if (lines > 1) {
       ctx.fillStyle = "#fff4ab";
-      ctx.fillRect(player.x - 19, player.y - 13, 5, 6);
-      ctx.fillRect(player.x + 14, player.y - 13, 5, 6);
+      for (const offset of laneOffsets[lines - 1]) {
+        const x = player.x + offset * .79;
+        ctx.fillRect(x - 2.5, player.y - 13, 5, 6);
+      }
     }
+  }
+
+  drawBossHalo(x, y, width) {
+    const { ctx } = this;
+    ctx.fillStyle = "#f07f9c33";
+    ctx.fillRect(x - width / 2 - 8, y - 17, width + 16, 37);
+    ctx.fillStyle = "#ffcb8a";
+    ctx.fillRect(x - width / 2 - 5, y - 12, 4, 4);
+    ctx.fillRect(x + width / 2 + 1, y - 12, 4, 4);
   }
 
   drawShot(shot) {
@@ -1016,7 +1310,7 @@ class FlightView {
     ctx.fillRect(x - 13, y - 13, 26, 26);
     ctx.fillStyle = "#fff3b1";
     ctx.font = "bold 17px Consolas, monospace";
-    ctx.fillText("×2", x, y + 1);
+    ctx.fillText("+", x, y + 1);
   }
 
   drawEffect(effect, reducedMotion) {
@@ -1043,6 +1337,7 @@ const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
 const keys = new Set();
 const options = [...document.querySelectorAll("[data-option]")];
 const streakDots = [...$("streak-track").children];
+const routeSteps = [...$("route-list").children];
 const quiz = $("quiz");
 const help = $("help");
 const pauseButton = $("pause-button");
@@ -1050,13 +1345,15 @@ const launch = $("start-button");
 const fullscreen = $("fullscreen-button");
 const directions = new Set(["arrowleft", "arrowright", "arrowup", "arrowdown", "a", "d", "w", "s"]);
 const fixedStep = 1 / 90;
+const totalQuestions = lessonRoute.length * QUESTIONS_PER_SECTOR;
 
 let touch = null;
 let autoFire = false;
-let previousRuns = -1;
-let questions = [];
 let question = null;
 let displayedStats = "";
+let displayedBoss = "";
+let startedAt = null;
+let finishedAt = null;
 let noteUntil = 0;
 let notePriority = 0;
 let lastFrame = 0;
@@ -1090,12 +1387,22 @@ function startRun() {
   accumulated = 0;
   flight.reset();
   flight.start();
-  questions = deckForRun(++previousRuns);
+  startedAt = performance.now();
+  finishedAt = null;
   question = null;
   noteUntil = 0;
   notePriority = 0;
   $("stage-note").hidden = true;
   refreshOverlay();
+  refreshStats();
+  updateClock(performance.now());
+  focusField();
+}
+
+function startFlying() {
+  question = null;
+  refreshOverlay();
+  refreshStats();
   focusField();
 }
 
@@ -1104,19 +1411,46 @@ function refreshOverlay() {
   pauseButton.disabled = phase !== "flight" && phase !== "paused";
   pauseButton.setAttribute("aria-label", phase === "paused" ? "Tiếp tục" : "Tạm dừng");
   pauseButton.firstElementChild.textContent = phase === "paused" ? "▶" : "Ⅱ";
+  $("restart-button").hidden = phase !== "lost";
+  const recap = $("sector-results");
+  recap.hidden = phase !== "won";
+  if (phase === "won") {
+    recap.replaceChildren(...lessonRoute.map((sector, index) => {
+      const item = document.createElement("li");
+      const score = document.createElement("strong");
+      score.textContent = `${flight.history[index]}/${QUESTIONS_PER_SECTOR}`;
+      item.append(sector.recap, score);
+      return item;
+    }));
+  }
+  const progress = `Chặng ${flight.sectorIndex + 1} / ${lessonRoute.length}`;
+  const cleared = flight.history.length;
+  const next = lessonRoute[flight.sectorIndex + 1];
+  const result = `Đúng ${flight.correct}/${totalQuestions} câu · hạ ${cleared}/${lessonRoute.length} boss.`;
   const screens = {
-    ready: ["Nhiệm vụ 01", "Bảo vệ quần đảo", "Hạ máy bay mang dấu ×2, nhặt vật phẩm rồi giải Toán để nâng cấp hỏa lực.", "Xuất kích"],
+    ready: ["Phiên ôn · Khoảng 30 phút", "Bảo vệ quần đảo", "Bay qua bốn chặng, giải 24 câu Toán và đấu bốn boss.", "Bắt đầu chặng 1"],
     paused: ["Đang tạm dừng", "Nghỉ một nhịp", "Tiếp tục khi em đã sẵn sàng.", "Bay tiếp"],
     briefing: [
-      "Chạm trán cuối",
-      flight.correct >= Flight.standardBossAt ? "Boss chuẩn xuất hiện" : "Boss khó xuất hiện",
-      flight.correct >= Flight.standardBossAt
-        ? `Em đã đúng ${flight.correct}/6 câu. Chuẩn bị né đạn và bắn trúng boss.`
-        : `Em đã đúng ${flight.correct}/6 câu. Boss khó có nhiều máu hơn và bắn dày hơn.`,
+      progress + (flight.hardBoss ? " · Boss khó" : " · Boss chuẩn"),
+      flight.sector.boss,
+      `Đúng ${flight.sectorCorrect}/${QUESTIONS_PER_SECTOR} câu trong chặng. ` +
+        (flight.hardBoss ? "Boss khó có nhiều máu và bắn dày hơn." : "Em đã đủ điểm để gặp boss chuẩn."),
       "Đánh boss",
     ],
-    lost: ["Nhiệm vụ kết thúc", "Hết mạng", `Em đã hạ ${flight.kills} máy bay và trả lời đúng ${flight.correct}/6 câu.`, "Chơi lại"],
-    won: ["Hoàn thành nhiệm vụ", "Đã hạ boss!", `Em còn ${flight.lives} mạng và đã trả lời đúng ${flight.correct}/6 câu.`, "Chơi lại"],
+    "sector-clear": [
+      `Đã hạ ${flight.sector.boss}`,
+      "Qua chặng " + (flight.sectorIndex + 1),
+      `Đúng ${flight.sectorCorrect}/${QUESTIONS_PER_SECTOR} câu. Tiếp theo là ${next?.name ?? ""}.`,
+      "Sang chặng " + (flight.sectorIndex + 2),
+      flight.sector.coach,
+    ],
+    lost: [
+      progress + " · Lượt chơi kết thúc",
+      "Hết mạng",
+      result,
+      flight.boss ? "Đấu lại boss" : "Chơi lại chặng",
+    ],
+    won: ["Hoàn thành bốn chặng", "Đã hạ boss cuối!", result, "Chơi từ đầu", flight.sector.coach],
   };
   const screen = screens[phase];
   $("stage-overlay").hidden = !screen;
@@ -1125,36 +1459,56 @@ function refreshOverlay() {
   $("mission-title").textContent = screen[1];
   $("mission-copy").textContent = screen[2];
   launch.firstChild.nodeValue = screen[3] + " ";
+  const coach = $("coach-prompt");
+  coach.hidden = !screen[4];
+  coach.textContent = screen[4] || "";
 }
 
 function refreshStats() {
-  const { lives, lines, correct, streak, wave, boss } = flight;
-  const snapshot = [lives, lines, correct, streak, wave, Boolean(boss)].join("|");
+  const { lives, lines, correct, sectorCorrect, streak, wave, sectorIndex, boss, history } = flight;
+  const snapshot = [lives, lines, correct, sectorCorrect, streak, wave, sectorIndex, Boolean(boss), history.length].join("|");
   if (snapshot !== displayedStats) {
     displayedStats = snapshot;
     $("lives-hearts").textContent = "♥ ".repeat(Math.min(lives, 4)).trim() || "♡ ♡ ♡";
     $("lives-number").textContent = lives + " mạng";
     $("lane-count").textContent = lines;
-    $("round-label").textContent = boss ? "Boss" : `Đợt ${wave} / ${Flight.waves}`;
-    $("correct-count").textContent = correct;
+    $("round-label").textContent = `${sectorIndex + 1}/${lessonRoute.length} · ${boss ? "Boss" : `Đợt ${wave}/${Flight.waveCount}`}`;
+    $("sector-kicker").textContent = `Chặng ${sectorIndex + 1} / ${lessonRoute.length}`;
+    $("sector-name").textContent = flight.sector.name;
+    $("sector-skill").textContent = flight.sector.skill;
+    $("correct-count").textContent = sectorCorrect;
     $("streak-count").textContent = streak;
-    $("compact-correct").textContent = `${correct}/6 đúng`;
+    $("compact-correct").textContent = `${sectorCorrect}/${QUESTIONS_PER_SECTOR} đúng`;
     $("compact-streak").textContent = `Chuỗi ${streak}`;
-    $("boss-progress").value = Math.min(correct, Flight.standardBossAt);
-    $("boss-goal").textContent = correct >= Flight.standardBossAt
+    $("boss-progress").value = Math.min(sectorCorrect, BOSS_QUALIFY_AT);
+    $("boss-goal").textContent = !flight.hardBoss
       ? "Đã đủ số câu đúng để gặp boss chuẩn."
-      : "Đúng ít nhất 5 câu để gặp boss chuẩn.";
+      : `Đúng ${BOSS_QUALIFY_AT}/${QUESTIONS_PER_SECTOR} câu trong chặng để gặp boss chuẩn.`;
+    $("campaign-score").textContent = `${correct}/${totalQuestions} câu đúng · ${history.length}/${lessonRoute.length} boss`;
+    routeSteps.forEach((step, index) => {
+      step.dataset.cleared = String(index < history.length);
+      if (index === sectorIndex) step.setAttribute("aria-current", "step");
+      else step.removeAttribute("aria-current");
+    });
     const remaining = streak % Flight.lifeStreak;
     const rewardProgress = streak > 0 && remaining === 0 ? Flight.lifeStreak : remaining;
     streakDots.forEach((dot, index) => dot.classList.toggle("earned", index < rewardProgress));
   }
-  $("boss-hud").hidden = !boss || flight.phase === "won";
-  if (boss) {
-    $("boss-name").textContent = boss.hard ? "Boss khó" : "Boss chuẩn";
+  $("boss-hud").hidden = !boss || boss.hp <= 0;
+  const bossStats = boss ? `${sectorIndex}:${boss.hp}:${boss.maxHp}` : "";
+  if (boss && bossStats !== displayedBoss) {
+    $("boss-name").textContent = `${flight.sector.boss} · ${boss.hard ? "Khó" : "Chuẩn"}`;
     $("boss-value").textContent = `${boss.hp} / ${boss.maxHp}`;
     $("boss-health").max = boss.maxHp;
     $("boss-health").value = boss.hp;
   }
+  displayedBoss = bossStats;
+}
+
+function updateClock(now) {
+  const seconds = startedAt === null ? 0 : Math.max(0, Math.floor(((finishedAt ?? now) - startedAt) / 1000));
+  const label = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
+  if ($("session-clock").textContent !== label) $("session-clock").textContent = label;
 }
 
 function note(message, time = 2600, priority = 0) {
@@ -1166,16 +1520,18 @@ function note(message, time = 2600, priority = 0) {
   notePriority = priority;
 }
 
-function showQuestion(index) {
+function showQuestion() {
   clearInput();
   refreshOverlay();
-  question = questions[index];
-  $("quiz-count").textContent = `Câu ${index + 1} / ${questions.length}`;
-  $("quiz-title").textContent = question.estimate ? "Ước lượng tích" : "Tính tích chính xác";
+  const round = flight.sectorAnswers;
+  question = sectorQuestion(flight.sectorIndex, round, flight.questionVersion);
+  $("quiz-source").textContent = flight.pending === "station" ? "Trạm ôn trước boss" : "Vật phẩm nâng cấp";
+  $("quiz-count").textContent = `Câu ${round + 1} / ${QUESTIONS_PER_SECTOR}`;
+  $("quiz-title").textContent = question.title;
   $("equation").textContent = question.equation;
-  $("quiz-instruction").textContent = question.estimate
-    ? "Làm tròn thừa số lớn đến hàng trăm gần nhất rồi tính."
-    : "Tính kết quả của phép nhân và chọn một đáp án.";
+  $("quiz-instruction").textContent = question.instruction;
+  $("reported-answer").textContent = question.mistaken;
+  $("reported-answer").hidden = !question.mistaken;
   options.forEach((button, index) => {
     button.lastElementChild.textContent = formatNumber(question.options[index]);
     button.disabled = false;
@@ -1183,14 +1539,15 @@ function showQuestion(index) {
   });
   $("quiz-feedback").hidden = true;
   $("continue-button").hidden = true;
-  quiz.showModal();
+  $("continue-button").firstChild.nodeValue = flight.pending === "station" ? "Tiếp tục " : "Bay tiếp ";
+  if (!quiz.open) quiz.showModal();
   $("quiz-title").focus();
 }
 
 function submitAnswer(index) {
   if (flight.phase !== "quiz") return;
   const correct = question.options[index] === question.answer;
-  const life = flight.answer(correct);
+  const reward = flight.answer(correct);
   options.forEach((button, optionIndex) => {
     button.disabled = true;
     if (question.options[optionIndex] === question.answer) button.dataset.result = "right";
@@ -1198,9 +1555,12 @@ function submitAnswer(index) {
   });
   const feedback = $("quiz-feedback");
   feedback.dataset.correct = String(correct);
+  const bonus = [];
+  if (reward.newLine) bonus.push(`Đã có ${flight.lines} luồng đạn.`);
+  if (reward.life) bonus.push("Thêm 1 mạng!");
   $("quiz-result").textContent = correct
-    ? (life ? "Hai luồng đạn và thêm 1 mạng!" : "Đúng! Đã có hai luồng đạn.")
-    : "Chưa đúng. Vật phẩm này hết hiệu lực.";
+    ? ["Chính xác!", ...bonus].join(" ")
+    : "Chưa đúng. Em xem lại cách tính bên dưới.";
   $("quiz-explanation").textContent = question.explanation;
   feedback.hidden = false;
   $("continue-button").hidden = false;
@@ -1212,20 +1572,25 @@ function handleEvents() {
   for (const event of flight.events.splice(0)) {
     switch (event.type) {
       case "drop":
-        note("Vật phẩm ×2 đang rơi");
+        note("Vật phẩm nâng cấp đang rơi");
         break;
       case "quiz":
-        showQuestion(event.index);
+        showQuestion();
         break;
       case "hit":
         note(`Mất một mạng · còn ${flight.lives} mạng · 1 luồng`, 2600, 1);
         break;
       case "wave":
-        note(`Đợt ${flight.wave} / ${Flight.waves}`, 1600, 1);
+        note(`Đợt ${flight.wave} / ${Flight.waveCount}`, 1600, 1);
         break;
-      case "boss":
+      case "sector":
+        note(flight.sector.name, 1500, 1);
+        break;
+      case "briefing":
+      case "sector-clear":
       case "won":
       case "lost":
+        if (event.type === "won") finishedAt = performance.now();
         clearInput();
         $("stage-note").hidden = true;
         noteUntil = 0;
@@ -1247,10 +1612,11 @@ function frame(now) {
     accumulated -= fixedStep;
   }
   handleEvents();
-  if ((flight.phase === "won" || flight.phase === "lost") && flight.effects.length > 0) {
+  if (["won", "lost", "sector-clear"].includes(flight.phase) && flight.effects.length > 0) {
     flight.advanceEffects(delta);
   }
   refreshStats();
+  updateClock(now);
   if (noteUntil && now >= noteUntil) {
     $("stage-note").hidden = true;
     noteUntil = 0;
@@ -1278,12 +1644,18 @@ launch.addEventListener("click", () => {
     togglePause();
   } else if (flight.phase === "briefing") {
     flight.beginBoss();
-    refreshOverlay();
-    focusField();
+    startFlying();
+  } else if (flight.phase === "sector-clear") {
+    flight.nextSector();
+    startFlying();
+  } else if (flight.phase === "lost") {
+    flight.retry();
+    startFlying();
   } else {
     startRun();
   }
 });
+$("restart-button").addEventListener("click", startRun);
 
 pauseButton.addEventListener("click", togglePause);
 $("auto-fire").addEventListener("click", event => {
@@ -1305,9 +1677,9 @@ options.forEach((button, index) => button.addEventListener("click", () => submit
 quiz.addEventListener("cancel", event => event.preventDefault());
 $("continue-button").addEventListener("click", () => {
   quiz.close();
-  flight.resume();
-  refreshOverlay();
-  focusField();
+  flight.continueAfterAnswer();
+  if (flight.phase === "flight") startFlying();
+  else handleEvents();
 });
 
 document.addEventListener("keydown", event => {
