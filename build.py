@@ -36,7 +36,7 @@ def build(destination):
     source = (ROOT / "game.template.html").read_text(encoding="utf-8")
     license_text = (ASSETS / "montserrat-OFL.txt").read_text(encoding="utf-8").strip()
     stylesheet = (ROOT / "game.css").read_text(encoding="utf-8")
-    scripts = ("questions.js", "flight.js", "flight-view.js", "game.js")
+    scripts = ("questions.js", "flight.js", "flight-view.js", "session.js", "audio.js", "game.js")
     script = "\n\n".join((ROOT / name).read_text(encoding="utf-8").rstrip() for name in scripts)
     if script.count("OCEAN_DATA") != 1:
         raise ValueError("Expected exactly one OCEAN_DATA in the game scripts")
