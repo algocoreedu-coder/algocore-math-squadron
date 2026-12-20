@@ -1,19 +1,63 @@
 const SESSION_KEY = "algocore.math-squadron.classroom.v1";
+const SELECTED_LESSON_KEY = "algocore.math-squadron.last-lesson";
 const CLASS_SECONDS = 30 * 60;
 const REVIEW_SECONDS = 24 * 60;
 const EXIT_SECONDS = 25 * 60;
 const difficultyLabels = { easy: "Dễ", standard: "Tiêu chuẩn", challenge: "Thử thách" };
-const stageLabels = { stage6: "Stage 6 · Unit 10.1", stage5: "Stage 5 · Nền tảng" };
-const topicLabels = { estimate: "Ước lượng", product: "Tích chính xác", repair: "Sửa lỗi" };
+const stageLabels = { stage6: "Stage 6", stage5: "Stage 5 · Nền tảng" };
+const topicLabels = {
+  estimate: "Ước lượng", product: "Tích chính xác", repair: "Sửa lỗi",
+  tens: "Nhân với hàng chục", partials: "Tích riêng và tích chính xác",
+  mulError: "Kiểm tra và sửa tích riêng", wordMul: "Bài toán phép nhân",
+  divEstimate: "Ước lượng thương", quotient: "Tìm thương",
+  remainder: "Thương và số dư", divisionCheck: "Kiểm tra phép chia",
+  wordDiv: "Bài toán phép chia", fraction: "Số dư và phân số",
+  div3: "Chia hết cho 3", div9: "Chia hết cho 9", div6: "Chia hết cho 6",
+  multiply: "Phép nhân", divide: "Phép chia", divisibility: "Dấu hiệu chia hết",
+};
+
+function questionTopic(question) {
+  return question.topic || question.type;
+}
+
+function topicLabel(question) {
+  return topicLabels[questionTopic(question)] || question.title;
+}
+
+function lessonSummary(lesson) {
+  return `Buổi ${lessonNumber(lesson)} · ${unitLesson(lesson).gameTitle}`;
+}
+
+function sessionKey(lesson = 1) {
+  const number = lessonNumber(lesson);
+  return number === 1 ? SESSION_KEY : `${SESSION_KEY}.lesson-${number}`;
+}
+
+function selectedLesson() {
+  try {
+    return lessonNumber(localStorage.getItem(SELECTED_LESSON_KEY));
+  } catch {
+    return 1;
+  }
+}
+
+function rememberLesson(lesson) {
+  try {
+    localStorage.setItem(SELECTED_LESSON_KEY, String(lessonNumber(lesson)));
+  } catch {
+    // The current run also retains its lesson in memory.
+  }
+}
 
 class StudySession {
   constructor(settings, saved) {
-    this.settings = { ...settings };
-    this.campaign = campaignQuestions(settings.stage, settings.mode, settings.seed);
+    this.settings = { ...settings, lesson: lessonNumber(settings.lesson) };
+    const lesson = this.settings.lesson;
+    this.campaign = campaignQuestions(settings.stage, settings.mode, settings.seed, lesson);
     this.bonus = this.classroom
-      ? campaignQuestions(settings.stage, "full", settings.seed).map((questions, sector) => questions.slice(this.campaign[sector].length))
+      ? campaignQuestions(settings.stage, "full", settings.seed, lesson).map((questions, sector) => questions.slice(this.campaign[sector].length))
       : [];
-    this.exit = exitQuestions(settings.stage, settings.seed);
+    this.exit = exitQuestions(settings.stage, settings.seed, lesson);
     this.records = saved?.records ?? {};
     this.elapsed = saved?.elapsed ?? 0;
   }
@@ -88,7 +132,8 @@ class StudySession {
       if (!original.correction) {
         original.correction = {
           ...response, id: question.id, equation: question.equation, expected: question.answer,
-          mistaken: question.mistaken, explanation: question.explanation,
+          mistaken: question.mistaken, explanation: question.explanation, instruction: question.instruction,
+          answerText: formatAnswer(answer, question), expectedText: formatAnswer(question.answer, question),
         };
       }
       return original.correction;
@@ -100,7 +145,7 @@ class StudySession {
         kind: ["exit", "bonus"].includes(context.kind) ? context.kind : "campaign",
         sector: context.sector ?? null,
         source: context.source,
-        topic: question.type,
+        topic: questionTopic(question),
         equation: question.equation,
         expected: question.answer,
       };
@@ -109,11 +154,16 @@ class StudySession {
   }
 
   topics() {
-    return Object.entries(topicLabels).map(([key, label]) => {
-      const questions = this.campaign.flat().filter(question => question.type === key);
+    const questionsByTopic = new Map();
+    for (const question of this.campaign.flat()) {
+      const key = questionTopic(question);
+      if (!questionsByTopic.has(key)) questionsByTopic.set(key, []);
+      questionsByTopic.get(key).push(question);
+    }
+    return [...questionsByTopic.values()].map(questions => {
       const records = questions.map(question => this.records[question.id]).filter(Boolean);
       return {
-        label,
+        label: topicLabel(questions[0]),
         total: questions.length,
         answered: records.length,
         correct: records.filter(record => record.correct).length,
@@ -132,16 +182,18 @@ function validSettings(settings) {
   return settings && Object.hasOwn(difficultyLabels, settings.difficulty)
     && Object.hasOwn(stageLabels, settings.stage)
     && ["classroom", "full"].includes(settings.mode)
+    && (settings.lesson === undefined || (Number.isInteger(settings.lesson) && settings.lesson >= 1 && settings.lesson <= 6))
     && Number.isInteger(settings.seed);
 }
 
-function loadSession() {
+function loadSession(lesson = 1) {
   try {
-    const raw = localStorage.getItem(SESSION_KEY);
+    const raw = localStorage.getItem(sessionKey(lesson));
     if (!raw) return null;
     const saved = JSON.parse(raw);
     if (!validSettings(saved.study?.settings) || !Number.isFinite(saved.study.elapsed) || saved.study.elapsed < 0) return null;
     if (!saved.study.records || !saved.flight || !Number.isInteger(saved.flight.sectorIndex)) return null;
+    if (lessonNumber(saved.study.settings.lesson) !== lessonNumber(lesson)) return null;
     return saved;
   } catch {
     return null;
@@ -150,9 +202,10 @@ function loadSession() {
 
 function saveSession(snapshot, claim = false) {
   try {
-    const previous = loadSession();
+    const lesson = lessonNumber(snapshot.study.settings.lesson);
+    const previous = loadSession(lesson);
     if (!claim && previous?.writer && previous.writer !== snapshot.writer) return false;
-    localStorage.setItem(SESSION_KEY, JSON.stringify(snapshot));
+    localStorage.setItem(sessionKey(lesson), JSON.stringify(snapshot));
     return true;
   } catch {
     return false;

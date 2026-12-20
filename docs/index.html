@@ -117,7 +117,7 @@ h1 {
   letter-spacing: -.062em;
 }
 h1 span { display: block; color: var(--mint) }
-.subtitle { margin: 10px 0 0; color: #d5e7ef; font-size: 14px; font-weight: 670 }
+.lesson-heading { margin: 12px 0 0; color: #d5e7ef; font-size: 15px; font-weight: 750; line-height: 1.35; overflow-wrap: break-word }
 .campaign-length { margin: 8px 0 0; color: var(--gold); font-size: 12px; font-weight: 710 }
 .route-list {
   display: grid;
@@ -231,9 +231,13 @@ canvas {
 .mission-card h2 { margin: 7px 0; font-size: clamp(24px, 3.1vw, 36px); font-weight: 800; line-height: 1.1; letter-spacing: -.035em }
 .mission-card p:not(.eyebrow) { max-width: 40ch; margin: 8px auto 12px; color: #d0e4f0; font-size: 13px; font-weight: 570; line-height: 1.5 }
 .setup-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px 8px; margin-block: 13px 2px; text-align: left }
-.setup-mode, .quick-guide { grid-column: 1 / -1 }
+.mission-card:has(#setup-options:not([hidden])) { gap: 8px; padding: clamp(10px, 3%, 16px) }
+.mission-card:has(#setup-options:not([hidden])) h2 { margin-block: 4px }
+.mission-card:has(#setup-options:not([hidden])) p:not(.eyebrow) { margin-block: 5px 7px }
+.setup-lesson, .setup-mode, .quick-guide { grid-column: 1 / -1 }
+.setup-options > div { min-width: 0 }
 .setup-options label, .quiz label { display: block; margin-bottom: 5px; color: #effdfd; font-size: 12px; line-height: 1.3; font-weight: 750 }
-select, input, textarea {
+select, input[type="text"], textarea {
   width: 100%;
   min-width: 0;
   min-height: 44px;
@@ -245,12 +249,14 @@ select, input, textarea {
   font-size: 14px;
 }
 select { padding-right: 10px; font-weight: 700 }
+#lesson-select { border-color: #8bcbbf }
 .quick-guide { display: grid; gap: 4px; margin-top: 3px; padding: 9px 10px; border-left: 3px solid #6fb9b6; border-radius: 3px; background: #153b4a; color: #d8f2f0; font-size: 12px; line-height: 1.45 }
 .quick-guide strong { font-size: 12px; color: #b1f9e4 }
 .quick-guide b { color: #ffecaa }
 .mission-card .primary { min-width: 148px }
 .mission-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; padding: 1px 2px 3px }
 .mission-actions:has(#start-button:not([hidden])) #start-button { flex: 1 0 100% }
+.mission-actions:has(#resume-button:not([hidden])) :is(#start-button, #resume-button) { flex: 1 1 0; min-width: 0; padding-inline: 7px; gap: 5px }
 .mission-card .coach-prompt { padding: 8px; border-block: 1px solid #426a7b; color: #d9eeed; font-weight: 620 }
 .sector-results { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; margin: 10px auto 12px; padding: 0; list-style: none; max-width: 330px }
 .sector-results li { display: flex; align-items: center; justify-content: space-between; gap: 5px; padding: 7px; border: 1px solid #426278; border-radius: 4px; background: #1b354b; color: #d9eaf5; font-size: 12px; font-weight: 650 }
@@ -350,6 +356,8 @@ progress::-moz-progress-bar { background: #8ce7ce }
   border-radius: 10px;
   box-shadow: 0 12px 50px #081522aa;
 }
+.quiz[open] { display: flex; flex-direction: column; overflow: hidden }
+.quiz-content { min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scroll-padding: 6px; margin: 0 -5px; padding: 0 5px 5px }
 .dialog::backdrop { background: #0a1729cf }
 .dialog h2 { margin: 0 0 9px; font-size: clamp(21px, 5vw, 29px); font-weight: 800; line-height: 1.13; letter-spacing: -.037em }
 .quiz h2 { margin-top: 7px }
@@ -357,22 +365,46 @@ progress::-moz-progress-bar { background: #8ce7ce }
 .dialog ol li + li { margin-top: 8px }
 .dialog p:not(.eyebrow) { color: #d5e9f4; font-size: 14px; line-height: 1.5; overflow-wrap: anywhere }
 .quiz-top, .report-heading { display: flex; align-items: center; gap: 10px; justify-content: space-between; margin-bottom: 10px }
-.quiz-top { position: sticky; top: -1px; z-index: 1; padding-bottom: 6px; background: #142943 }
+.quiz-top { flex: none; padding: 0 0 8px; margin-bottom: 3px; border-bottom: 1px solid #45667f; background: #142943 }
 .quiz-meta { display: grid; gap: 6px; min-width: 0 }
 .quiz-top .eyebrow { font-size: 11px; line-height: 1.4; overflow-wrap: anywhere }
 #quiz-clock { font-size: 14px }
-.quiz-top .teacher-button { flex: none; font-size: 12px }
+.quiz-teacher-actions { display: flex; flex: none; justify-content: flex-end; gap: 5px }
+.quiz-teacher-actions button { flex: none; font-size: 12px }
 .dialog .quiz-time-note { margin: 7px 0; border-left: 3px solid #ffda81; padding: 7px 9px; background: #49372e; color: #ffe7ac }
 .dialog .equation {
   margin: 14px 0 3px;
   color: #effff9 !important;
-  font-size: clamp(32px, 8vw, 48px) !important;
+  font-size: clamp(30px, 7.7vw, 46px) !important;
   font-weight: 800;
   letter-spacing: -.045em;
   line-height: 1.1 !important;
   text-wrap: balance;
+  white-space: pre-line;
+  font-variant-numeric: tabular-nums;
 }
-.dialog .reported-answer { margin: 8px 0 0; color: #ffdd98; font-weight: 730 }
+.dialog .reported-answer {
+  margin: 8px 0 0;
+  padding: 8px 10px;
+  border-left: 3px solid #e0a65d;
+  border-radius: 3px;
+  background: #392e3e;
+  color: #ffdd98;
+  font-weight: 680;
+  line-height: 1.6;
+  white-space: pre-line;
+}
+.venn-diagram { margin: 12px auto 0; width: min(100%, 352px) }
+.venn-diagram svg { display: block; width: 100%; height: auto }
+.venn-canvas { fill: #0d1e35; stroke: #597a92; stroke-width: 1.5 }
+.venn-three { fill: #203c4b; stroke: #9ae5cf; stroke-width: 1.5 }
+.venn-six { fill: #285b78; stroke: #9bd9ff; stroke-width: 2 }
+.venn-nine { fill: #476858; stroke: #bee4a1; stroke-width: 2; fill-opacity: .88 }
+.venn-cross { fill: #335f61; stroke: #baf0e3; stroke-width: 1.2 }
+.venn-diagram text { fill: #f2fbff; font: 750 15.5px var(--body) }
+.venn-diagram .venn-caption { font-size: 13px; font-weight: 680 }
+.venn-diagram .venn-intersection { fill: #f6ffd2; font-size: 14.5px }
+.venn-diagram figcaption { margin-top: 5px; color: #c5dbe8; text-align: center; font-size: 11px; font-weight: 620 }
 .dialog-separator { color: #7daac0 }
 .hint-area { display: flex; align-items: flex-start; gap: 8px; margin-top: 13px }
 .hint-area:has(#hint-button[hidden]):has(#quiz-hint[hidden]), .quiz-actions:has(#retry-question[hidden]):has(#continue-button[hidden]) { display: none }
@@ -390,9 +422,18 @@ progress::-moz-progress-bar { background: #8ce7ce }
   border-radius: 6px;
   background: #1d3b54;
   color: #eafff9;
-  font-size: clamp(17px, 4.3vw, 23px);
+  font-size: clamp(16px, 4.1vw, 22px);
   font-weight: 800;
   overflow-wrap: anywhere;
+}
+.option kbd { align-self: start }
+.option span {
+  min-width: 0;
+  max-width: 100%;
+  line-height: 1.3;
+  white-space: pre-line;
+  text-wrap: balance;
+  font-variant-numeric: tabular-nums;
 }
 .option:hover:not(:disabled) { background: #315671 }
 .option[data-result="right"] { border-color: #abf3ce; background: #21524f }
@@ -400,11 +441,47 @@ progress::-moz-progress-bar { background: #8ce7ce }
 .option[data-result="right"] kbd::after { content: "✓"; margin-left: 3px }
 .option[data-result="wrong"] kbd::after { content: "×"; margin-left: 3px }
 .option[data-result] kbd { display: inline-flex }
-.quiz-input-row, .reason-row { margin-top: 15px }
-.number-controls { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: stretch; gap: 8px }
-#numeric-answer { min-height: 50px; font-size: 23px; font-weight: 750; font-variant-numeric: tabular-nums }
+.quiz-input-row { display: grid; gap: 12px; margin-top: 15px }
+.typed-fields { min-width: 0; min-inline-size: 0; padding: 0; margin: 0; border: 0 }
+.typed-fields legend { padding: 0; margin-bottom: 7px; color: #eaf9fa; font-size: 14px; font-weight: 800 }
+.typed-fields input[type="text"] { min-height: 50px; font-size: 21px; font-weight: 750; font-variant-numeric: tabular-nums }
+.typed-fields input:disabled, #answer-reason:disabled { color: #dce6e9; border-color: #5d7488; background: #183047; opacity: 1 }
+.remainder-controls, .mixed-controls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px }
+.mixed-controls { align-items: center }
+.fraction-controls { display: grid; gap: 7px }
+.fraction-controls > div:last-child { border-top: 2px solid #a4f3dd; padding-top: 7px }
+.mixed-controls input { text-align: center }
+#set-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(74px, 100%), 1fr));
+  gap: 7px;
+}
+.quiz #set-options label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 0;
+  min-height: 44px;
+  margin: 0;
+  padding: 5px 6px;
+  border: 1px solid #6d9db0;
+  border-radius: 5px;
+  background: #1d3b54;
+  color: #eafff9;
+  font-size: 16px;
+  line-height: 1.2;
+  cursor: pointer;
+}
+#set-options label:has(input:checked) { background: #1d4b4f; border-color: #a4f3dd }
+#set-options label:has(input:disabled) { cursor: default }
+#set-options label:has(#set-none) { grid-column: 1 / -1 }
+#set-options label span { min-width: 0; overflow-wrap: anywhere; text-align: center; font-variant-numeric: tabular-nums }
+#set-options input[type="checkbox"] { flex: none; width: 20px; height: 20px; margin: 0; accent-color: #a4f3dd }
+.reason-row { min-width: 0 }
 #answer-reason { min-height: 68px; resize: vertical; line-height: 1.5; font-size: 16px }
-.dialog .quiz-error { margin: 8px 0 0; color: #ffd1aa; font-weight: 740 }
+.dialog .quiz-error { margin: 0; color: #ffd1aa; font-weight: 740 }
+#submit-number { width: 100% }
 .quiz-feedback { margin-top: 11px; padding: 10px 12px; border-left: 3px solid #ffd299; background: #2c3348; font-size: 15px }
 .quiz-feedback[data-correct="true"] { border-color: #9be8ce; background: #1b3a49 }
 .quiz-feedback p { margin: 3px 0 0 }
@@ -452,7 +529,8 @@ progress::-moz-progress-bar { background: #8ce7ce }
   .intro .eyebrow { font-size: 10px }
   h1 { margin: 2px 0 4px; font-size: clamp(27px, 7vw, 36px) }
   h1 span { display: inline }
-  .intro .subtitle, .field-notes { display: none }
+  .field-notes { display: none }
+  .lesson-heading { margin: 5px 0 0; font-size: 12px }
   .route-list { display: none }
   .layout:has(#setup-options[hidden]) .route-list { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin: 4px 0 0 }
   .layout:has(#setup-options[hidden]) .route-list li { justify-content: center; min-height: 30px; padding: 3px }
@@ -466,10 +544,18 @@ progress::-moz-progress-bar { background: #8ce7ce }
   .deck .mini-stats { display: flex; flex-wrap: wrap; gap: 4px 9px; font-size: 11px }
   .deck-actions { gap: 4px; max-width: 65% }
   .deck button { padding-inline: 8px }
+  .quiz-top:has(#quiz-switch:not([hidden])) { flex-wrap: wrap; align-items: flex-start; gap: 5px }
+  .quiz-top:has(#quiz-switch:not([hidden])) .quiz-meta { flex: 1 1 100%; grid-template-columns: minmax(0,1fr) auto; align-items: center }
+  .quiz-top:has(#quiz-switch:not([hidden])) .quiz-teacher-actions { width: 100% }
+  .quiz-top:has(#quiz-switch:not([hidden])) .quiz-teacher-actions button { flex: 1 }
   .mission-card { padding: 12px; gap: 8px }
   .mission-card h2 { margin: 5px 0 }
   .mission-card p:not(.eyebrow) { margin: 6px auto 8px }
-  .setup-options { margin-top: 9px; gap: 6px }
+  .setup-options { margin-top: 8px; gap: 6px }
+  .setup-options select { font-size: 13px }
+  .quick-guide { padding-block: 6px }
+  .stage-overlay:has(#setup-options:not([hidden])) { position: fixed; inset: 60px 5px 5px; z-index: 3; padding: 5px; background: #08182caa }
+  .stage-overlay:has(#setup-options:not([hidden])) .mission-card { max-width: 390px }
   .status-panel { display: grid; grid-template-columns: 1fr 1fr }
   .status-header, .pickup-note, .class-clock { grid-column: 1 / -1 }
   .status-header { padding: 8px 10px 7px }
@@ -490,7 +576,7 @@ progress::-moz-progress-bar { background: #8ce7ce }
   .mission-card h2 { font-size: 24px }
   .mission-card .eyebrow { font-size: 10px }
   .mission-card p:not(.eyebrow) { font-size: 12px }
-  .setup-options select { font-size: 12px; padding-inline: 6px }
+  .setup-options select { padding-inline: 6px }
   .setup-options label { font-size: 11px; margin-bottom: 3px }
   .quick-guide { font-size: 11px; gap: 2px; padding: 6px 8px }
   .quick-guide strong { font-size: 11px }
@@ -498,13 +584,23 @@ progress::-moz-progress-bar { background: #8ce7ce }
   .deck strong { font-size: 16px }
   .deck button { padding-inline: 6px; font-size: 11px }
   .quiz-top .teacher-button { padding-inline: 6px; font-size: 11px }
+  .quiz-teacher-actions button { padding-inline: 6px; font-size: 11px }
+  .options { grid-template-columns: minmax(0, 1fr); gap: 7px }
+  .option { grid-template-columns: 28px minmax(0, 1fr); min-height: 48px; font-size: 17px; gap: 8px; padding: 7px 9px }
+  .option span { text-align: center }
+  .remainder-controls, .mixed-controls { gap: 8px }
+  .typed-fields input[type="text"] { font-size: 19px }
   .hint-area { flex-wrap: wrap }
   .dialog .quiz-hint { flex-basis: 100% }
   .report-topics { grid-template-columns: 1fr }
 }
-@media (orientation: portrait) and (max-width: 610px) and (max-height: 650px) {
-  .stage-overlay:has(#setup-options:not([hidden])) { position: fixed; inset: 60px 5px 5px; z-index: 3; padding: 5px; background: #08182caa }
-  .stage-overlay:has(#setup-options:not([hidden])) .mission-card { max-width: 390px }
+@media (orientation: portrait) and (min-width: 380px) and (max-width: 610px) and (min-height: 690px) {
+  .stage-overlay:has(#setup-options:not([hidden])):not(:has(#resume-button:not([hidden]))) { position: absolute; inset: 0; padding: clamp(7px, 3%, 15px) clamp(9px, 4%, 23px); background: linear-gradient(180deg, #09172a16, #0a20382f 28%, #09172a7f 65%, #09172a12) }
+}
+@media (min-width: 611px) and (min-height: 561px) and (max-height: 720px) {
+  .stage-overlay:has(#setup-options:not([hidden])) { position: fixed; inset: 68px 6px 6px; z-index: 3; padding: 6px; background: #08182caa }
+  .stage-overlay:has(#setup-options:not([hidden])) .mission-card { max-width: 520px; padding: 14px }
+  .stage-overlay:has(#setup-options:not([hidden])) .setup-options { grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 8px }
 }
 
 @media (orientation: landscape) and (max-height: 560px) {
@@ -517,7 +613,8 @@ progress::-moz-progress-bar { background: #8ce7ce }
   .intro { grid-column: 1; grid-row: 1; padding: 0 }
   .intro h1 { margin-top: 3px; font-size: clamp(24px, 4.3vw, 37px) }
   .intro h1 span { display: inline }
-  .intro .subtitle, .field-notes, .route-list { display: none }
+  .field-notes, .route-list { display: none }
+  .lesson-heading { margin-top: 5px; font-size: 12px }
   .practice-link { margin-top: 1px; font-size: 11px }
   .arcade { display: grid; grid-template-columns: minmax(0, var(--landscape-stage)) minmax(0, 1fr); grid-template-rows: auto 1fr; grid-column: 2; grid-row: 1 / 4; gap: 4px; padding: 3px }
   .layout:has(#setup-options[hidden]) .arcade { order: 0; width: auto; align-self: start }
@@ -539,17 +636,21 @@ progress::-moz-progress-bar { background: #8ce7ce }
   .status-panel .pickup-note { display: none }
   .status-panel .streak-track i { min-height: 15px }
   .stage-overlay { position: fixed; inset: 58px 5px 5px; z-index: 3; padding: 5px; background: #08182caa }
-  .stage-overlay:has(#setup-options:not([hidden])) .mission-card { max-width: 690px }
+  .stage-overlay:has(#setup-options:not([hidden])) .mission-card { max-width: 690px; padding: 10px }
   .stage-overlay:has(#setup-options:not([hidden])) .mission-card h2 { font-size: 26px; margin-block: 5px }
-  .stage-overlay:has(#setup-options:not([hidden])) .setup-options { grid-template-columns: 1.5fr 1fr 1fr; gap: 7px; margin-top: 8px }
-  .stage-overlay:has(#setup-options:not([hidden])) .setup-mode { grid-column: auto }
+  .stage-overlay:has(#setup-options:not([hidden])) .setup-options { grid-template-columns: minmax(0,1.55fr) minmax(0,1.05fr) minmax(0,.85fr) minmax(0,.85fr); gap: 7px; margin-top: 8px }
+  .stage-overlay:has(#setup-options:not([hidden])) .setup-lesson, .stage-overlay:has(#setup-options:not([hidden])) .setup-mode { grid-column: auto }
   .stage-overlay:has(#setup-options:not([hidden])) .quick-guide { display: flex; align-items: center; gap: 10px; padding-block: 7px }
-  .stage-overlay:has(#setup-options:not([hidden])) .quick-guide strong { flex: 0 0 100px }
+  .stage-overlay:has(#setup-options:not([hidden])) .quick-guide strong { flex: 0 0 auto; white-space: nowrap }
   .mission-card { padding: 9px; gap: 7px }
   .stage-overlay:not(:has(#setup-options:not([hidden]))) .mission-card { padding: 12px; max-width: 420px }
   .stage-overlay:not(:has(#setup-options:not([hidden]))) .mission-card h2 { font-size: 25px }
   .stage-overlay:not(:has(#setup-options:not([hidden]))) .mission-card .primary { min-width: 0 }
   .stage-overlay:not(:has(#setup-options:not([hidden]))) .sector-results { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+  .quiz-top:has(#quiz-switch:not([hidden])) { flex-wrap: nowrap; align-items: center }
+  .quiz-top:has(#quiz-switch:not([hidden])) .quiz-meta { flex: 1 1 auto; grid-template-columns: 1fr }
+  .quiz-top:has(#quiz-switch:not([hidden])) .quiz-teacher-actions { width: auto }
+  .quiz-top:has(#quiz-switch:not([hidden])) .quiz-teacher-actions button { flex: none }
   .stage-note { font-size: 11px; padding: 5px }
 }
 @media (orientation: landscape) and (max-height: 560px) and (max-width: 580px) {
@@ -559,16 +660,18 @@ progress::-moz-progress-bar { background: #8ce7ce }
   .layout { display: flex; flex-direction: column; align-items: center }
   .arcade, .layout:has(#setup-options[hidden]) .arcade { order: -1; width: min(100%, calc(var(--landscape-stage) + 154px)); align-self: center }
   .intro, .status-panel { width: min(100%, 420px) }
+  .stage-overlay:has(#setup-options:not([hidden])) .setup-options { grid-template-columns: minmax(0,1.45fr) minmax(0,1.1fr) minmax(0,.95fr) minmax(0,.9fr) }
 }
 @media (orientation: landscape) and (max-height: 350px) {
-  .stage-overlay { inset: 55px 4px 3px; padding: 3px }
+  .stage-overlay, .stage-overlay:has(#setup-options:not([hidden])) { inset: 55px 4px 3px; padding: 3px }
   .stage-overlay:has(#setup-options:not([hidden])) .mission-card h2 { font-size: 23px; margin-block: 4px }
   .stage-overlay:has(#setup-options:not([hidden])) .mission-card p:not(.eyebrow) { margin: 4px auto 6px; font-size: 12px; max-width: 70ch }
   .stage-overlay:has(#setup-options:not([hidden])) .quick-guide { font-size: 11px; padding-block: 4px }
-  .stage-overlay:has(#setup-options:not([hidden])) .quick-guide strong { flex-basis: auto; white-space: nowrap; font-size: 11px }
+  .stage-overlay:has(#setup-options:not([hidden])) .quick-guide strong { flex-basis: 0; white-space: nowrap; font-size: 11px }
   .stage-overlay:has(#setup-options:not([hidden])) .setup-options label { font-size: 11px; margin-bottom: 3px }
   .stage-overlay:has(#setup-options:not([hidden])) .setup-options { gap: 4px; margin-top: 5px }
   .stage-overlay:has(#setup-options:not([hidden])) .mission-card { padding: 6px; gap: 3px }
+  .stage-overlay:has(#setup-options:not([hidden])) .setup-options select { font-size: 12px; padding-inline: 5px }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition: none !important }
@@ -591,9 +694,9 @@ progress::-moz-progress-bar { background: #8ce7ce }
 
   <main class="layout">
     <section class="intro" aria-labelledby="game-title">
-      <p class="eyebrow" id="stage-heading">Stage 6 / Unit 10</p>
+      <p class="eyebrow" id="stage-heading">Stage 6 / Unit 10.1</p>
       <h1 id="game-title" lang="en"><span>Math</span> Squadron</h1>
-      <p class="subtitle">Phi đội Toán học</p>
+      <p class="lesson-heading" id="lesson-heading">Buổi 1 · Estimate &amp; Match</p>
       <p class="campaign-length" id="campaign-length">4 chặng bay · Lớp 1:1</p>
       <ol class="route-list" id="route-list" aria-label="Bốn chặng bay">
         <li aria-current="step"><span class="route-marker" aria-hidden="true">01</span><span class="route-name">Vịnh ước lượng</span></li>
@@ -608,7 +711,7 @@ progress::-moz-progress-bar { background: #8ce7ce }
         <p>Điện thoại: chạm và kéo máy bay để di chuyển.</p>
         <p><kbd>Esc</kbd> để tạm dừng hoặc tiếp tục.</p>
       </div>
-      <a class="practice-link" href="./practice.html">Ôn 6 thẻ Estimate &amp; Match <span aria-hidden="true">↗</span></a>
+      <a class="practice-link" id="practice-link" href="./practice.html">Buổi 1 · Ôn 6 thẻ <span aria-hidden="true">↗</span></a>
     </section>
 
     <section class="arcade" aria-label="Vùng bay">
@@ -639,6 +742,17 @@ progress::-moz-progress-bar { background: #8ce7ce }
               <h2 id="mission-title">Bảo vệ quần đảo</h2>
               <p id="mission-copy">Bay qua bốn chặng. Giải Toán để nâng cấp hỏa lực và vượt qua các boss.</p>
               <div class="setup-options" id="setup-options">
+                <div class="setup-lesson">
+                  <label for="lesson-select">Buổi học</label>
+                  <select id="lesson-select">
+                    <option value="1" selected>1 · Nhân 1 chữ số · 10.1</option>
+                    <option value="2">2 · Nhân 2 chữ số · 10.1</option>
+                    <option value="3">3 · Chia 1 chữ số · 10.2</option>
+                    <option value="4">4 · Chia 2 chữ số · 10.2</option>
+                    <option value="5">5 · Chia hết · 10.3</option>
+                    <option value="6">6 · Tổng ôn · 10</option>
+                  </select>
+                </div>
                 <div class="setup-mode">
                   <label for="mode-select">Chế độ chơi</label>
                   <select id="mode-select">
@@ -663,7 +777,7 @@ progress::-moz-progress-bar { background: #8ce7ce }
                 </div>
                 <div class="quick-guide">
                   <strong>Tự động bắn đã bật</strong>
-                  <span>Dùng ↑ ↓ ← →, WASD hoặc kéo máy bay để lái. Nhặt thẻ <b>+</b> để giải Toán.</span>
+                  <span>Dùng phím mũi tên, WASD hoặc kéo để lái. Nhặt thẻ <b>+</b> giải Toán.</span>
                 </div>
               </div>
               <ul class="sector-results" id="sector-results" aria-label="Kết quả theo nội dung" hidden></ul>
@@ -728,38 +842,101 @@ progress::-moz-progress-bar { background: #8ce7ce }
         <p class="eyebrow"><span id="quiz-source">Vật phẩm nâng cấp</span> <span class="dialog-separator">/</span> <span id="quiz-count">Câu 1 / 4</span></p>
         <strong id="quiz-clock" aria-label="Thời gian của phiên học">30:00</strong>
       </div>
-      <button class="ghost teacher-button" id="quiz-finish" type="button">Kết thúc phiên</button>
-    </div>
-    <p class="quiz-time-note" id="quiz-time-note" role="status" hidden></p>
-    <h2 id="quiz-title" tabindex="-1">Ước lượng tích</h2>
-    <p id="quiz-instruction"></p>
-    <p class="equation" id="equation"></p>
-    <p class="reported-answer" id="reported-answer" hidden></p>
-    <div class="hint-area" aria-live="polite">
-      <button class="ghost" id="hint-button" type="button" aria-controls="quiz-hint">Gợi ý</button>
-      <p class="quiz-hint" id="quiz-hint" hidden></p>
-    </div>
-    <div class="options" id="options" role="group" aria-label="Đáp án">
-      <button type="button" class="option" data-option="0"><kbd>1</kbd><span></span></button>
-      <button type="button" class="option" data-option="1"><kbd>2</kbd><span></span></button>
-      <button type="button" class="option" data-option="2"><kbd>3</kbd><span></span></button>
-    </div>
-    <div class="quiz-input-row" id="quiz-input-row" hidden>
-      <label for="numeric-answer">Nhập đáp án</label>
-      <div class="number-controls">
-        <input id="numeric-answer" type="text" inputmode="numeric" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="quiz-error">
-        <button class="primary" id="submit-number" type="button">Trả lời</button>
+      <div class="quiz-teacher-actions">
+        <button class="ghost" id="quiz-switch" type="button" hidden>Lưu &amp; đổi buổi</button>
+        <button class="ghost teacher-button" id="quiz-finish" type="button">Kết thúc phiên</button>
       </div>
     </div>
-    <div class="reason-row" id="reason-row" hidden>
-      <label for="answer-reason">Em đã tính như thế nào?</label>
-      <textarea id="answer-reason" rows="2" maxlength="300" spellcheck="false" aria-describedby="quiz-error"></textarea>
-    </div>
-    <p class="quiz-error" id="quiz-error" role="status" hidden></p>
-    <div class="quiz-feedback" id="quiz-feedback" role="status" hidden><strong id="quiz-result"></strong><p id="quiz-explanation"></p></div>
-    <div class="quiz-actions">
-      <button class="ghost" id="retry-question" type="button" hidden>Thử câu tương tự</button>
-      <button class="primary" id="continue-button" type="button" hidden>Bay tiếp <span aria-hidden="true">→</span></button>
+    <div class="quiz-content" id="quiz-content">
+      <p class="quiz-time-note" id="quiz-time-note" role="status" hidden></p>
+      <h2 id="quiz-title" tabindex="-1">Ước lượng tích</h2>
+      <p id="quiz-instruction"></p>
+      <p class="equation" id="equation"></p>
+      <p class="reported-answer" id="reported-answer" hidden></p>
+      <figure class="venn-diagram" id="venn-diagram" hidden>
+        <svg viewBox="0 0 320 176" role="img" aria-labelledby="venn-title venn-desc" focusable="false">
+          <title id="venn-title">Sơ đồ phân loại số chia hết cho 3, 6 và 9</title>
+          <desc id="venn-desc">Khung bên trong chứa các số chia hết cho 3. Hai vòng tròn bên trong khung chỉ vùng các số chia hết cho 6 và vùng các số chia hết cho 9. Phần giao thuộc cả hai vòng. Vùng còn lại trong khung 3 chỉ chia hết cho 3 trong ba số đang xét. Phần ngoài khung là vùng không chia hết cho 3.</desc>
+          <rect x="1" y="1" width="318" height="174" rx="7" class="venn-canvas"/>
+          <rect x="8" y="8" width="304" height="143" rx="5" class="venn-three"/>
+          <text x="16" y="23" class="venn-caption">Vùng 3</text>
+          <text x="304" y="24" text-anchor="end">Chỉ 3</text>
+          <circle cx="129" cy="84" r="61" class="venn-six"/>
+          <circle cx="191" cy="84" r="61" class="venn-nine"/>
+          <path d="M160 31.5 A61 61 0 0 1 160 136.5 A61 61 0 0 1 160 31.5 Z" class="venn-cross"/>
+          <text x="101" y="82" text-anchor="middle"><tspan x="101">3, 6</tspan><tspan x="101" dy="16">Ngoài 9</tspan></text>
+          <text x="219" y="82" text-anchor="middle"><tspan x="219">3, 9</tspan><tspan x="219" dy="16">Ngoài 6</tspan></text>
+          <text x="160" y="82" text-anchor="middle" class="venn-intersection">
+            <tspan x="160" dy="0">Cả 6</tspan><tspan x="160" dy="15">và 9</tspan>
+          </text>
+          <text x="112" y="50" class="venn-caption" text-anchor="middle">Vùng 6</text>
+          <text x="208" y="50" class="venn-caption" text-anchor="middle">Vùng 9</text>
+          <text x="160" y="168" text-anchor="middle">Ngoài 3</text>
+        </svg>
+        <figcaption>Sơ đồ Venn (Venn diagram)</figcaption>
+      </figure>
+      <div class="hint-area" aria-live="polite">
+        <button class="ghost" id="hint-button" type="button" aria-controls="quiz-hint">Gợi ý</button>
+        <p class="quiz-hint" id="quiz-hint" hidden></p>
+      </div>
+      <div class="options" id="options" role="group" aria-label="Đáp án">
+        <button type="button" class="option" data-option="0"><kbd>1</kbd><span></span></button>
+        <button type="button" class="option" data-option="1"><kbd>2</kbd><span></span></button>
+        <button type="button" class="option" data-option="2"><kbd>3</kbd><span></span></button>
+      </div>
+      <div class="quiz-input-row" id="quiz-input-row" hidden>
+        <div class="typed-fields" id="numeric-input-row">
+          <label for="numeric-answer">Đáp án</label>
+          <input id="numeric-answer" type="text" inputmode="numeric" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="quiz-error">
+        </div>
+        <fieldset class="typed-fields" id="remainder-input-row" hidden>
+          <legend>Thương và số dư</legend>
+          <div class="remainder-controls">
+            <div>
+              <label for="quotient-answer">Thương</label>
+              <input id="quotient-answer" type="text" inputmode="numeric" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="quiz-error">
+            </div>
+            <div>
+              <label for="remainder-answer">Số dư</label>
+              <input id="remainder-answer" type="text" inputmode="numeric" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="quiz-error">
+            </div>
+          </div>
+        </fieldset>
+        <fieldset class="typed-fields" id="mixed-input-row" hidden>
+          <legend>Hỗn số</legend>
+          <div class="mixed-controls">
+            <div class="whole-control">
+              <label for="whole-answer">Phần nguyên</label>
+              <input id="whole-answer" type="text" inputmode="numeric" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="quiz-error">
+            </div>
+            <div class="fraction-controls">
+              <div>
+                <label for="numerator-answer">Tử số</label>
+                <input id="numerator-answer" type="text" inputmode="numeric" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="quiz-error">
+              </div>
+              <div>
+                <label for="denominator-answer">Mẫu số</label>
+                <input id="denominator-answer" type="text" inputmode="numeric" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="quiz-error">
+              </div>
+            </div>
+          </div>
+        </fieldset>
+        <fieldset class="typed-fields" id="set-answer-row" aria-describedby="quiz-error" hidden>
+          <legend>Chọn các đáp án đúng</legend>
+          <div id="set-options"></div>
+        </fieldset>
+        <p class="quiz-error" id="quiz-error" role="status" hidden></p>
+        <div class="reason-row" id="reason-row" hidden>
+          <label for="answer-reason">Em đã tính như thế nào?</label>
+          <textarea id="answer-reason" rows="2" maxlength="300" spellcheck="false" aria-describedby="quiz-error"></textarea>
+        </div>
+        <button class="primary" id="submit-number" type="button">Trả lời</button>
+      </div>
+      <div class="quiz-feedback" id="quiz-feedback" role="status" hidden><strong id="quiz-result"></strong><p id="quiz-explanation"></p></div>
+      <div class="quiz-actions">
+        <button class="ghost" id="retry-question" type="button" hidden>Thử câu tương tự</button>
+        <button class="primary" id="continue-button" type="button" hidden>Bay tiếp <span aria-hidden="true">→</span></button>
+      </div>
     </div>
   </dialog>
 
@@ -864,6 +1041,27 @@ const reviewModes = Object.freeze({
   classroom: Object.freeze({ label: "Ôn 30 phút", counts: Object.freeze([4, 5, 5, 4]), total: 18 }),
   full: Object.freeze({ label: "Đủ 24 câu", counts: Object.freeze([6, 6, 6, 6]), total: 24 }),
 });
+
+const firstLesson = Object.freeze({
+  title: "Nhân với số có một chữ số",
+  englishTitle: "Multiply by one digit",
+  gameTitle: "Estimate & Match",
+  unit: "10.1",
+  objective: "Ước lượng tích, nhân với số có một chữ số và giải thích số nhớ.",
+  source: "WB 10.1 Q2a · LB 10.1 Q2, Q4",
+  route: lessonRoute,
+});
+
+function lessonNumber(value) {
+  const number = Number(value);
+  return Number.isInteger(number) && number >= 1 && number <= 6 ? number : 1;
+}
+
+function unitLesson(value = 1) {
+  const lesson = lessonNumber(value);
+  if (lesson === 1) return firstLesson;
+  return lesson <= 4 ? operationLessons[lesson] : divisibilityLessons[lesson];
+}
 
 // Stage 5 rehearses the same strategies with three-digit multiplicands.
 const stage5Questions = [
@@ -1003,8 +1201,11 @@ function makeQuestion(problem, stage, id, seed, typed = false) {
 
   return Object.freeze({
     id,
+    lesson: 1,
     stage,
     type,
+    topic: type,
+    answerKind: "number",
     factor,
     multiplier,
     ...questionTypes[type],
@@ -1018,9 +1219,16 @@ function makeQuestion(problem, stage, id, seed, typed = false) {
   });
 }
 
-function campaignQuestions(stage, mode, seed) {
+function campaignQuestions(stage, mode, seed, lesson = 1) {
   const selectedStage = questionStage(stage);
   const review = mode === "full" ? reviewModes.full : reviewModes.classroom;
+  lesson = lessonNumber(lesson);
+  if (lesson !== 1) {
+    const make = lesson <= 4 ? operationQuestion : divisibilityQuestion;
+    return unitLesson(lesson).banks[selectedStage].map((sector, sectorIndex) =>
+      sector.slice(0, review.counts[sectorIndex]).map((spec, round) =>
+        make(spec, selectedStage, lesson, `lesson${lesson}:${selectedStage}:${sectorIndex}:${round}`, seed)));
+  }
   return questionBank(selectedStage).map((sector, sectorIndex) => (
     sector.slice(0, review.counts[sectorIndex]).map((problem, round) => (
       makeQuestion(problem, selectedStage, `${selectedStage}:${sectorIndex}:${round}`, seed)
@@ -1028,14 +1236,26 @@ function campaignQuestions(stage, mode, seed) {
   ));
 }
 
-function exitQuestions(stage, seed) {
+function exitQuestions(stage, seed, lesson = 1) {
   const selectedStage = questionStage(stage);
+  lesson = lessonNumber(lesson);
+  if (lesson !== 1) {
+    const make = lesson <= 4 ? operationQuestion : divisibilityQuestion;
+    return unitLesson(lesson).exits[selectedStage].map((spec, index) =>
+      make(spec, selectedStage, lesson, `lesson${lesson}:${selectedStage}:exit:${index}`, seed, true));
+  }
   return exitQuestionBanks[selectedStage].map((problem, index) => (
     makeQuestion(problem, selectedStage, `${selectedStage}:exit:${index}`, seed, true)
   ));
 }
 
 function repairQuestion(question, seed, usedEquations = new Set()) {
+  const lesson = lessonNumber(question.lesson);
+  if (lesson !== 1) {
+    return lesson <= 4
+      ? operationRepair(question, seed, usedEquations)
+      : divisibilityRepair(question, seed, usedEquations);
+  }
   const { factor, multiplier, type } = question;
   const stage = questionStage(question.stage);
   const first = 10 ** (String(factor).length - 1);
@@ -1093,9 +1313,1034 @@ function numericAnswer(text) {
   return Number.isSafeInteger(integer) ? integer : null;
 }
 
+function remainderAnswer(quotientText, remainderText) {
+  const quotient = numericAnswer(quotientText);
+  const remainder = numericAnswer(remainderText);
+  if (quotient === null || remainder === null || quotient < 0 || remainder < 0) return null;
+  return `${quotient}:${remainder}`;
+}
+
+function mixedAnswer(wholeText, numeratorText, denominatorText) {
+  const whole = numericAnswer(wholeText);
+  const numerator = numericAnswer(numeratorText);
+  const denominator = numericAnswer(denominatorText);
+  if (whole === null || numerator === null || denominator === null || whole < 0
+    || numerator < 0 || denominator <= 0 || numerator >= denominator) return null;
+  let a = numerator;
+  let b = denominator;
+  while (b) [a, b] = [b, a % b];
+  return `${whole}:${numerator / a}/${denominator / a}`;
+}
+
+function setAnswer(chosen, question) {
+  const values = [...new Set(chosen.map(String))];
+  if (!values.length) return null;
+  if (values.includes("none")) {
+    return values.length === 1 && question.allowNone !== false ? "none" : null;
+  }
+  const allowed = (question.allowedValues || []).map(String);
+  if (values.some(value => !allowed.includes(value))) return null;
+  return values.map(Number).sort((a, b) => a - b).join(",");
+}
+
+function formatAnswer(value, question = {}) {
+  if (value === null || value === undefined) return "Chưa làm";
+  if (question.choiceLabels && Object.hasOwn(question.choiceLabels, String(value))) {
+    return question.choiceLabels[String(value)];
+  }
+  if (Number.isFinite(value)) return formatNumber(value);
+  if (typeof value !== "string") return "";
+  if (question.answerKind === "remainder") {
+    const [quotient, remainder] = value.split(":").map(Number);
+    return `${formatNumber(quotient)} dư ${formatNumber(remainder)}`;
+  }
+  if (question.answerKind === "mixed") {
+    const [whole, fraction] = value.split(":");
+    return `${formatNumber(Number(whole))} ${fraction}`;
+  }
+  if (question.answerKind === "set") {
+    if (value === "none") return "Không có";
+    return value.split(",").map(part => formatNumber(Number(part))).join(", ");
+  }
+  return value;
+}
+
 function sectorQuestion(sector, round, version) {
   const original = campaignQuestions("stage6", "full", version)[sector][round];
   return version ? repairQuestion(original, version) : original;
+}
+
+// Exercises for Unit 10.1–10.2. Banks follow the approved AlgoCore lesson plans.
+function operationEquation(spec) {
+  const operator = spec.type.startsWith("div") ? "÷" : "×";
+  const expression = `${formatNumber(spec.a)} ${operator} ${formatNumber(spec.b)}`;
+  return spec.type === "mulWord" ? `${expression} × ${formatNumber(spec.c)}` : expression;
+}
+
+function operationMixed(whole, numerator, denominator) {
+  let left = numerator;
+  let right = denominator;
+  while (right) [left, right] = [right, left % right];
+  return `${whole}:${numerator / left}/${denominator / left}`;
+}
+
+function operationQuestion(spec, stage, lesson, id, seed, typed = false) {
+  const { a, b } = spec;
+  let type = spec.type;
+  if (type === "divisionMixed") type = "divMixed";
+  const equation = operationEquation(spec);
+  const product = a * b;
+  const tens = Math.floor(b / 10) * 10;
+  const ones = b % 10;
+  const tensRow = a * tens;
+  const onesRow = a * ones;
+  const quotient = Math.floor(a / b);
+  const remainder = a % b;
+  const pair = (q, r) => `${q}:${r}`;
+  const check = remainder
+    ? `${formatNumber(b)} × ${formatNumber(quotient)} + ${remainder} = ${formatNumber(a)}; ${remainder} < ${b}.`
+    : `${formatNumber(b)} × ${formatNumber(quotient)} = ${formatNumber(a)}; số dư bằng 0.`;
+  let topic = "";
+  let title = "";
+  let englishTitle = "";
+  let instruction = "";
+  let mistaken = "";
+  let answerKind = "number";
+  let answer;
+  let distractors = [];
+  let explanation = "";
+  let hint = "";
+  let reasonPrompt = "";
+
+  switch (type) {
+    case "mulTens": {
+      topic = "tens";
+      title = "Nhân với bội của 10";
+      englishTitle = "Multiply by a multiple of ten";
+      instruction = "Tính tích chính xác. Nhân chữ số hàng chục trước, rồi nhân với 10.";
+      answer = product;
+      distractors = [a * (b / 10), a + b, product + 10, product - 10];
+      explanation = `${formatNumber(a)} × ${b / 10} = ${formatNumber(a * (b / 10))}. Nhân kết quả với 10 được ${formatNumber(product)}.`;
+      hint = `${b} là ${b / 10} chục. Hãy tính ${formatNumber(a)} × ${b / 10} trước.`;
+      reasonPrompt = "Vì sao phải nhân với 10 ở bước thứ hai?";
+      break;
+    }
+    case "mulEstimate": {
+      const rounded = Math.round(a / 100) * 100;
+      const below = Math.floor(a / 100) * 100;
+      const alternative = rounded === below ? below + 100 : below;
+      topic = "estimate";
+      title = "Ước lượng tích";
+      englishTitle = "Estimate the product";
+      instruction = "Làm tròn thừa số đầu đến hàng trăm gần nhất (giữa hai mốc thì làm tròn lên), rồi nhân.";
+      answer = rounded * b;
+      distractors = [alternative * b, product, answer + b * 100, answer + b * 200];
+      explanation = `${formatNumber(a)} làm tròn thành ${formatNumber(rounded)}. ${formatNumber(rounded)} × ${b} = ${formatNumber(answer)}.`;
+      hint = `So sánh ${formatNumber(a)} với hai mốc ${formatNumber(below)} và ${formatNumber(below + 100)}.`;
+      reasonPrompt = "Em đã làm tròn đến số nào? Vì sao?";
+      break;
+    }
+    case "partialTens":
+    case "partialOnes": {
+      const askTens = type === "partialTens";
+      topic = "partials";
+      title = askTens ? "Tìm tích riêng hàng chục" : "Tìm tích riêng hàng đơn vị";
+      englishTitle = askTens ? "Find the tens partial product" : "Find the ones partial product";
+      instruction = askTens
+        ? `Tách ${b} = ${tens} + ${ones}. Tích với ${tens} bằng bao nhiêu?`
+        : `Tách ${b} = ${tens} + ${ones}. Tích với ${ones} bằng bao nhiêu?`;
+      if (askTens && spec.shown !== undefined) mistaken = `Một bạn ghi ${formatNumber(spec.shown)} ở tích riêng hàng chục. Hãy sửa dòng đó.`;
+      answer = askTens ? tensRow : onesRow;
+      distractors = askTens
+        ? [tensRow / 10, onesRow, product, tensRow + a]
+        : [tensRow, product, onesRow + a, onesRow - a];
+      explanation = `${formatNumber(a)} × ${askTens ? tens : ones} = ${formatNumber(answer)}. ${Math.floor(b / 10)} ở hàng chục có giá trị ${tens}.`;
+      hint = askTens ? `Số ${tens} có ${Math.floor(b / 10)} chục. Nhân rồi đổi sang chục.`
+        : "Chỉ nhân với chữ số hàng đơn vị trong tích riêng này.";
+      reasonPrompt = askTens ? "Chữ số hàng chục có giá trị bao nhiêu? Em nhân như thế nào?"
+        : "Em đã nhân với chữ số hàng đơn vị nào?";
+      break;
+    }
+    case "mulProduct": {
+      topic = "partials";
+      title = "Tính tích chính xác";
+      englishTitle = "Calculate the exact product";
+      instruction = b >= 10 ? "Tách số nhân thành hàng chục và hàng đơn vị. Tính rồi cộng hai tích riêng."
+        : "Đặt tính hoặc tách theo giá trị hàng rồi tính tích chính xác.";
+      answer = product;
+      distractors = b >= 10 ? [onesRow + tensRow / 10, tensRow, onesRow, product - 20, product + 10]
+        : [Math.round(a / 100) * 100 * b, product - 10, product + 100, product - b];
+      if (b >= 10) {
+        explanation = `${formatNumber(a)} × ${tens} = ${formatNumber(tensRow)}; ${formatNumber(a)} × ${ones} = ${formatNumber(onesRow)}. Cộng được ${formatNumber(product)}.`;
+        hint = `Viết ${b} = ${tens} + ${ones}; tính hai tích riêng.`;
+        reasonPrompt = "Viết hoặc giải thích các tích riêng mà em đã tính.";
+      } else {
+        const high = Math.floor(a / 100) * 100;
+        const low = a - high;
+        explanation = `${formatNumber(a)} = ${formatNumber(high)} + ${low}. ${formatNumber(high * b)} + ${formatNumber(low * b)} = ${formatNumber(product)}.`;
+        hint = `Tách số ${formatNumber(a)} thành các hàng hoặc bắt đầu nhân từ hàng đơn vị.`;
+        reasonPrompt = "Em đã tách theo giá trị hàng hoặc xử lý số nhớ thế nào?";
+      }
+      break;
+    }
+    case "mulError": {
+      const shownOnes = spec.error === "ones" ? onesRow - 10 : onesRow;
+      const shownTens = spec.error === "tens" ? tensRow / 10 : tensRow;
+      const shownTotal = shownOnes + shownTens - (spec.error === "total" ? 20 : 0);
+      topic = "mulError";
+      title = "Tìm lỗi sai";
+      englishTitle = "Spot the Error";
+      instruction = "Kiểm tra ba dòng bài bạn làm rồi chọn tổng đúng. Nói dòng sai đầu tiên hoặc giải thích vì sao cả ba dòng đều đúng.";
+      mistaken = `Đơn vị: ${formatNumber(shownOnes)}\nHàng chục: ${formatNumber(shownTens)}\nTổng: ${formatNumber(shownTotal)}`;
+      answer = product;
+      distractors = [shownTotal, shownOnes + tensRow / 10, tensRow, product - 20, product + 20];
+      const evidence = {
+        tens: `Dòng hàng chục đầu tiên sai vì ${Math.floor(b / 10)} ở hàng chục có giá trị ${tens}.`,
+        ones: "Dòng hàng đơn vị đầu tiên sai. Hãy kiểm tra tích riêng và số nhớ.",
+        total: "Hai tích riêng đều đúng. Lỗi ở bước cộng tổng.",
+        none: "Cả hai tích riêng và phép cộng đều đúng.",
+      };
+      explanation = `${evidence[spec.error] || ""} ${formatNumber(a)} × ${ones} = ${formatNumber(onesRow)}; ${formatNumber(a)} × ${tens} = ${formatNumber(tensRow)}; tổng đúng là ${formatNumber(product)}.`;
+      hint = `Số nhân ${b} có ${Math.floor(b / 10)} chục và ${ones} đơn vị. Hãy kiểm tra giá trị từng hàng rồi cộng.`;
+      reasonPrompt = "Dòng sai đầu tiên là dòng nào? Nếu không sai, em kiểm tra bằng cách nào?";
+      break;
+    }
+    case "mulWord": {
+      const c = spec.c;
+      topic = "wordMul";
+      title = "Bài toán nhiều bước";
+      englishTitle = "Multiply in a word problem";
+      instruction = `Có ${a} tủ, mỗi tủ ${b} ngăn, mỗi ngăn ${c} mô hình. Có tất cả bao nhiêu mô hình?`;
+      answer = product * c;
+      distractors = [a * b, b * c, a * c, answer + c, answer - c];
+      explanation = `${a} × ${b} = ${formatNumber(product)} ngăn. ${formatNumber(product)} × ${c} = ${formatNumber(answer)} mô hình.`;
+      hint = "Tính tổng số ngăn trước. Mỗi ngăn có cùng số mô hình.";
+      reasonPrompt = "Tích thứ nhất đếm gì? Tích cuối cùng đếm gì?";
+      break;
+    }
+    case "divEstimate": {
+      const nearA = spec.nearA;
+      const nearB = spec.nearB || b;
+      topic = "divEstimate";
+      title = "Ước lượng thương";
+      englishTitle = "Estimate the quotient";
+      instruction = `Dùng cặp số tương thích ${formatNumber(nearA)} ÷ ${formatNumber(nearB)} để ước lượng phép chia dưới đây.`;
+      answer = nearA / nearB;
+      distractors = [answer + 10, answer - 10, quotient, answer + 5, answer - 5, answer + 1];
+      explanation = `${formatNumber(nearA)} ÷ ${formatNumber(nearB)} = ${formatNumber(answer)}. Vậy ${equation} xấp xỉ ${formatNumber(answer)}.`;
+      hint = `Tìm một số nhân với ${nearB} để được ${formatNumber(nearA)}.`;
+      reasonPrompt = "Vì sao cặp số đã cho giúp em ước lượng dễ hơn?";
+      if (spec.pickCompatible) {
+        const multiple = nearB * (spec.step || 1);
+        title = "Chọn số tương thích";
+        englishTitle = "Choose a compatible number";
+        const roundedDivisor = nearB === b ? `Giữ số chia ${b}.` : `Lấy số chia xấp xỉ ${nearB}.`;
+        instruction = `${roundedDivisor} Chọn bội của ${multiple} gần số bị chia nhất (nếu ở giữa, chọn bội lớn hơn).`;
+        answer = nearA;
+        distractors = [nearA - multiple, nearA + multiple, a, nearA + 2 * multiple];
+        explanation = `${formatNumber(nearA)} là bội của ${multiple} gần ${formatNumber(a)} nhất. ${formatNumber(nearA)} ÷ ${nearB} = ${formatNumber(nearA / nearB)}; thương xấp xỉ ${formatNumber(nearA / nearB)}.`;
+        const below = Math.floor(a / multiple) * multiple;
+        hint = `So sánh khoảng cách từ ${formatNumber(a)} tới ${formatNumber(below)} và ${formatNumber(below + multiple)}.`;
+        reasonPrompt = "Em so sánh hai bội của số nào để chọn bội gần nhất?";
+      }
+      break;
+    }
+    case "divRemainder":
+    case "divExact":
+    case "divCheck": {
+      const asPair = type === "divRemainder" || (type === "divCheck" && remainder !== 0);
+      const verify = type === "divCheck";
+      topic = verify ? "divisionCheck" : asPair ? "remainder" : "quotient";
+      title = verify ? "Kiểm tra thương" : asPair ? "Ghép thương và số dư" : "Tính thương chính xác";
+      englishTitle = verify ? "Check the Quotient" : asPair ? "Remainder Match" : "Calculate the quotient";
+      instruction = asPair ? "Tính thương nguyên và số dư. Số dư phải nhỏ hơn số chia; nếu chia hết, ghi số dư 0."
+        : "Tìm thương nguyên của phép chia.";
+      instruction += " Kiểm tra lại đáp án bằng phép nhân.";
+      if (asPair) {
+        answerKind = "remainder";
+        answer = pair(quotient, remainder);
+        distractors = [
+          quotient > 0 ? pair(quotient - 1, remainder + b) : pair(quotient + 1, remainder),
+          pair(quotient, remainder + 1),
+          pair(quotient + 1, remainder),
+          pair(quotient, (remainder + b - 1) % b),
+        ];
+      } else {
+        answer = quotient;
+        distractors = [quotient - 1, quotient + 1, quotient + 10, quotient - 10, quotient + 2];
+      }
+      explanation = asPair ? `Thương ${formatNumber(quotient)}, dư ${remainder}. Kiểm tra ${check}` : check;
+      hint = `Tìm bội lớn nhất của ${b} không vượt quá ${formatNumber(a)}, rồi kiểm tra phần còn lại.`;
+      reasonPrompt = asPair ? "Em kiểm tra cả thương lẫn số dư bằng cách nào?"
+        : `Viết phép nhân dùng số chia ${b} để kiểm tra thương.`;
+      break;
+    }
+    case "divChunk": {
+      const removed = b * spec.chunk;
+      const left = a - removed;
+      topic = "quotient";
+      title = "Chia bằng cách tách các bội";
+      englishTitle = "Partial quotients";
+      instruction = `Đã bớt ${spec.chunk} nhóm, mỗi nhóm ${b}. Còn ${formatNumber(left)}. Còn chia được bao nhiêu nhóm nữa?`;
+      answer = quotient - spec.chunk;
+      distractors = [quotient, answer + 1, answer - 1, left, answer + 2];
+      explanation = `${spec.chunk} × ${b} = ${formatNumber(removed)}, còn ${formatNumber(left)}. ${formatNumber(left)} ÷ ${b} = ${formatNumber(answer)}. Tổng số nhóm là ${spec.chunk} + ${answer} = ${formatNumber(quotient)}.`;
+      hint = "Lấy số lượng còn lại chia cho số chia ban đầu, rồi cộng hai lượt nhóm nếu muốn tìm thương toàn bộ.";
+      reasonPrompt = "Em tìm số nhóm còn lại và kiểm tra tổng số nhóm như thế nào?";
+      break;
+    }
+    case "divWord": {
+      const units = spec.units || "vật";
+      const container = spec.container || "hộp";
+      topic = "wordDiv";
+      title = "Giải bài toán chia";
+      englishTitle = "Divide in a word problem";
+      const base = `Có ${formatNumber(a)} ${units}; mỗi ${container} chứa tối đa ${b} ${units}.`;
+      const context = spec.context || "exact";
+      instruction = `${base} ${context === "ceil" ? `Cần ít nhất bao nhiêu ${container} để chứa hết?`
+        : context === "floor" ? `Đóng được bao nhiêu ${container} đầy?`
+          : `Xếp đủ ${b} ${units} mỗi ${container}. Cần bao nhiêu ${container}?`}`;
+      answer = quotient + Number(context === "ceil" && remainder > 0);
+      distractors = [quotient, quotient + 1, quotient - 1, quotient + 2, remainder];
+      explanation = `${check} ${remainder ? (context === "ceil"
+        ? `Có ${quotient} ${container} đầy và còn ${remainder} ${units}, nên cần thêm 1 ${container}.`
+        : `Có ${quotient} ${container} đầy và còn ${remainder} ${units}.`) : "Chia vừa đủ."} Đáp số ${formatNumber(answer)} ${container}.`;
+      hint = "Tính thương và số dư trước. Đọc xem đề hỏi số nhóm đầy hay số nhóm cần để chứa hết.";
+      reasonPrompt = "Thương và số dư có ý nghĩa gì? Em cần thêm một nhóm không?";
+      break;
+    }
+    case "divMixed": {
+      topic = "fraction";
+      title = "Viết kết quả dưới dạng hỗn số";
+      englishTitle = "Write a remainder as a mixed number";
+      answerKind = "mixed";
+      instruction = spec.context === "boxes"
+        ? `Có ${formatNumber(a)} vật, một hộp chứa ${b}. Viết kết quả phép chia dưới dạng hỗn số và giải thích phần còn lại.`
+        : "Viết thương thành hỗn số (mixed number). Đổi số dư thành phần của số chia.";
+      answer = operationMixed(quotient, remainder, b);
+      distractors = [
+        operationMixed(quotient + 1, remainder, b),
+        operationMixed(quotient, remainder, b + 1),
+        operationMixed(quotient, b - remainder, b),
+        operationMixed(quotient - 1, remainder, b),
+      ];
+      const [whole, fraction] = answer.split(":");
+      explanation = `${check} Số dư ${remainder} là ${remainder}/${b} của một nhóm. Viết ${formatNumber(Number(whole))} ${fraction}.`;
+      hint = "Viết thương nguyên trước; dùng số dư làm tử số và số chia làm mẫu số, rồi rút gọn.";
+      reasonPrompt = "Số dư chỉ gì? Vì sao mẫu số của phần phân số gắn với số chia?";
+      break;
+    }
+    default:
+      throw new Error(`Unsupported operation question: ${spec.type}`);
+  }
+
+  const candidates = [...new Set(distractors.filter(value => value !== answer
+    && (answerKind !== "number" || Number.isSafeInteger(value) && value >= 0)))].slice(0, 2);
+  if (answer === undefined || candidates.length !== 2) throw new Error(`Invalid choices for ${id}`);
+  return {
+    id, lesson: Number(lesson), stage, type: spec.type, topic: spec.topic || topic,
+    title, englishTitle, instruction, equation, mistaken, answer,
+    answerKind, options: typed ? [] : shuffleQuestionOptions([...candidates, answer], `${String(seed)}:${id}`),
+    explanation, hint, reasonPrompt, spec: { ...spec },
+  };
+}
+
+function operationRepair(question, seed, usedEquations = new Set()) {
+  const { stage, lesson, spec } = question;
+  const type = spec.type === "divisionMixed" ? "divMixed" : spec.type;
+  const forbidden = new Set(usedEquations);
+  forbidden.add(question.equation);
+  if (operationLessons[lesson]) {
+    const selected = operationLessons[lesson];
+    const originals = [...selected.banks[stage].flat(), ...selected.exits[stage]];
+    originals.forEach(item => forbidden.add(operationEquation(item)));
+  }
+  const random = questionRandom(`${String(seed)}:${question.id}:repair`);
+  const first = 10 ** (String(spec.a).length - 1);
+  const last = first * 10 - 1;
+  const division = type.startsWith("div");
+  const min = type === "mulWord" ? 2 : first;
+  const max = type === "mulWord" ? (stage === "stage5" ? 8 : 12)
+    : Math.min(last, division ? (stage === "stage5" ? 699 : 1000)
+      : (stage === "stage5" ? 999 : 10000));
+  const originalRemainder = spec.a % spec.b;
+  const originalQuotient = Math.floor(spec.a / spec.b);
+  const originalZeroTens = String(originalQuotient).length === 3 && Math.floor(originalQuotient / 10) % 10 === 0;
+  const start = Math.floor(random() * (max - min + 1));
+
+  for (let offset = 0; offset <= max - min; offset++) {
+    const a = min + (start + offset) % (max - min + 1);
+    const variant = { ...spec, a };
+    if (a === spec.a || forbidden.has(operationEquation(variant))) continue;
+    if (type === "mulEstimate") {
+      if (a % 100 === 0 || Math.sign(a % 100 - 50) !== Math.sign(spec.a % 100 - 50)) continue;
+    }
+    if (type === "partialTens" && spec.shown !== undefined) variant.shown = a * Math.floor(spec.b / 10);
+    if (division) {
+      const quotient = Math.floor(a / spec.b);
+      if (quotient < 1) continue;
+      if (type === "divEstimate") {
+        const nearB = spec.nearB || spec.b;
+        const originalEstimate = spec.nearA / nearB;
+        const roundStep = spec.pickCompatible ? (spec.step || 1) : (originalEstimate % 10 === 0 ? 10 : originalEstimate % 5 === 0 ? 5 : 1);
+        const estimate = Math.round(a / (nearB * roundStep)) * roundStep;
+        const nearA = estimate * nearB;
+        if (nearA <= 0 || nearA % nearB !== 0 || nearA === a) continue;
+        const tolerance = Math.max(40, a * .15);
+        if (Math.abs(nearA - a) > tolerance) continue;
+        variant.nearA = nearA;
+      } else {
+        if (a % spec.b !== originalRemainder) continue;
+        if (originalZeroTens && !(String(quotient).length === 3 && Math.floor(quotient / 10) % 10 === 0)) continue;
+        if (type === "divChunk" && quotient <= spec.chunk) continue;
+      }
+    }
+    const id = `${question.id}:repair:${a}:${encodeURIComponent(String(seed ?? "default"))}`;
+    return operationQuestion(variant, stage, lesson, id, seed);
+  }
+  throw new RangeError(`No unused equivalent operation question for ${question.id}`);
+}
+
+// Short specifications keep values and method requirements auditable.
+function op(type, a, b, extras = {}) {
+  return { type, a, b, ...extras };
+}
+
+const operationLessons = {
+  2: {
+    title: "Nhân với số có hai chữ số", englishTitle: "Multiply by two digits", gameTitle: "Spot the Error",
+    unit: "10.1", objective: "Nhân với bội của 10, ghép hai tích riêng, phát hiện lỗi và giải bài toán nhiều bước.",
+    source: "LB 10.1 Q7–9, tr. 136–137; giáo án Buổi 2",
+    route: [
+      { name: "Vịnh hàng chục", recap: "Nhân bội của 10", skill: "Ý nghĩa giá trị chữ số hàng chục khi nhân với 10, 20, 30…", coach: "Vì sao tích với 30 gấp 10 lần tích với 3?" },
+      { name: "Eo biển tích riêng", recap: "Tích riêng", skill: "Tách số nhân thành hàng chục và hàng đơn vị.", coach: "Chỉ ra hai tích riêng mà em đã tính, rồi cộng chúng." },
+      { name: "Quần đảo tìm lỗi", recap: "Tìm lỗi nhân", skill: "Spot the Error: kiểm tra từng tích riêng và tổng.", coach: "Hàng chục biểu thị giá trị nào? Dòng nào sai đầu tiên?" },
+      { name: "Vịnh bài toán", recap: "Vận dụng", skill: "Giải bài toán nhiều bước bằng phép nhân.", coach: "Mỗi tích đếm số lượng gì? Đơn vị của đáp số là gì?" },
+    ],
+    banks: {
+      stage6: [
+        [op("mulTens", 1248, 30), op("mulTens", 549, 60), op("mulTens", 325, 30), op("mulTens", 1762, 50), op("mulTens", 246, 70), op("mulTens", 3845, 20)],
+        [op("partialTens", 742, 38), op("partialOnes", 2146, 23), op("mulProduct", 1356, 19), op("mulProduct", 1684, 26), op("partialTens", 2306, 27), op("mulProduct", 1521, 42)],
+        [op("mulError", 326, 24, { error: "tens" }), op("mulError", 413, 32, { error: "none" }), op("mulError", 1204, 36, { error: "tens" }), op("mulError", 2015, 15, { error: "tens" }), op("mulError", 1113, 28, { error: "total" }), op("mulError", 732, 47, { error: "none" })],
+        [op("mulWord", 4, 12, { c: 16 }), op("mulWord", 7, 18, { c: 25 }), op("mulWord", 6, 14, { c: 18 }), op("mulWord", 8, 11, { c: 23 }), op("mulProduct", 2384, 32), op("mulWord", 9, 13, { c: 17 })],
+      ],
+      stage5: [
+        [op("mulTens", 148, 30), op("mulTens", 59, 60), op("mulTens", 325, 20), op("mulTens", 176, 50), op("mulTens", 46, 70), op("mulTens", 385, 20)],
+        [op("partialTens", 74, 38), op("partialOnes", 146, 23), op("mulProduct", 156, 19), op("mulProduct", 184, 26), op("partialTens", 306, 27), op("mulProduct", 521, 42)],
+        [op("mulError", 126, 24, { error: "tens" }), op("mulError", 113, 32, { error: "none" }), op("mulError", 204, 36, { error: "tens" }), op("mulError", 215, 15, { error: "tens" }), op("mulError", 113, 28, { error: "total" }), op("mulError", 132, 47, { error: "none" })],
+        [op("mulWord", 4, 6, { c: 16 }), op("mulWord", 3, 8, { c: 15 }), op("mulWord", 6, 4, { c: 12 }), op("mulWord", 5, 7, { c: 11 }), op("mulProduct", 84, 32), op("mulWord", 6, 8, { c: 13 })],
+      ],
+    },
+    exits: {
+      stage6: [op("mulTens", 528, 40), op("mulProduct", 1203, 24), op("partialTens", 312, 26, { shown: 624 })],
+      stage5: [op("mulTens", 128, 40), op("mulProduct", 203, 24), op("partialTens", 112, 26, { shown: 224 })],
+    },
+  },
+  3: {
+    title: "Chia cho số có một chữ số", englishTitle: "Divide by one digit", gameTitle: "Remainder Match",
+    unit: "10.2", objective: "Ước lượng thương, tìm thương và số dư, kiểm tra bằng phép nhân, hiểu và biểu diễn phần còn lại.",
+    source: "WB 10.2 Q1, tr. 111; LB 10.2 Q2a, Q3, tr. 138–139; giáo án Buổi 3",
+    route: [
+      { name: "Vịnh ước lượng thương", recap: "Ước lượng thương", skill: "Chọn bội gần đúng có thể chia nhẩm.", coach: "Em chọn bội nào quanh số bị chia, vì sao?" },
+      { name: "Eo biển số dư", recap: "Thương và số dư", skill: "Ghép thương, số dư; chú ý chữ số 0 trong thương.", coach: "Vì sao số dư luôn nhỏ hơn số chia?" },
+      { name: "Quần đảo phép tính ngược", recap: "Kiểm tra phép chia", skill: "Dùng số chia × thương + số dư để kiểm tra.", coach: "Em có thể tìm lại số bị chia như thế nào?" },
+      { name: "Vịnh ý nghĩa số dư", recap: "Vận dụng số dư", skill: "Diễn giải phần còn; số nhóm đầy, số nhóm cần và hỗn số.", coach: "Nếu phải chứa hết thì em sẽ xử lý phần dư thế nào?" },
+    ],
+    banks: {
+      stage6: [
+        [op("divEstimate", 718, 8, { nearA: 720 }), op("divEstimate", 837, 9, { nearA: 810, pickCompatible: true, step: 10 }), op("divEstimate", 412, 6, { nearA: 420, pickCompatible: true, step: 10 }), op("divEstimate", 592, 6, { nearA: 600 }), op("divEstimate", 489, 5, { nearA: 500 }), op("divEstimate", 359, 4, { nearA: 360 })],
+        [op("divRemainder", 624, 7), op("divRemainder", 482, 6), op("divRemainder", 765, 7), op("divRemainder", 731, 8), op("divRemainder", 565, 9), op("divRemainder", 814, 5)],
+        [op("divCheck", 693, 4), op("divCheck", 658, 6), op("divCheck", 912, 8), op("divRemainder", 805, 8), op("divRemainder", 432, 6), op("divCheck", 451, 7)],
+        [op("divMixed", 398, 5), op("divMixed", 493, 7), op("divWord", 314, 6, { context: "floor", units: "thẻ", container: "túi" }), op("divWord", 617, 8, { context: "ceil", units: "quyển vở", container: "hộp" }), op("divMixed", 425, 6), op("divWord", 286, 4, { context: "floor" })],
+      ],
+      stage5: [
+        [op("divEstimate", 161, 4, { nearA: 160 }), op("divEstimate", 238, 6, { nearA: 240, pickCompatible: true, step: 10 }), op("divEstimate", 149, 5, { nearA: 150, pickCompatible: true, step: 10 }), op("divEstimate", 358, 4, { nearA: 360 }), op("divEstimate", 197, 5, { nearA: 200 }), op("divEstimate", 271, 9, { nearA: 270 })],
+        [op("divRemainder", 124, 7), op("divRemainder", 182, 6), op("divRemainder", 205, 2), op("divRemainder", 131, 8), op("divRemainder", 165, 9), op("divRemainder", 214, 5)],
+        [op("divCheck", 193, 4), op("divCheck", 218, 2), op("divCheck", 132, 6), op("divRemainder", 305, 3), op("divRemainder", 248, 4), op("divCheck", 151, 7)],
+        [op("divMixed", 98, 5), op("divMixed", 193, 7), op("divWord", 115, 6, { context: "floor", units: "thẻ", container: "túi" }), op("divWord", 117, 8, { context: "ceil", units: "quyển vở", container: "hộp" }), op("divMixed", 124, 6), op("divWord", 86, 4, { context: "floor" })],
+      ],
+    },
+    exits: {
+      stage6: [op("divEstimate", 563, 7, { nearA: 560 }), op("divRemainder", 707, 6), op("divMixed", 287, 4, { context: "boxes" })],
+      stage5: [op("divEstimate", 263, 7, { nearA: 280 }), op("divRemainder", 227, 2), op("divMixed", 87, 4, { context: "boxes" })],
+    },
+  },
+  4: {
+    title: "Chia cho số có hai chữ số", englishTitle: "Divide by two digits", gameTitle: "Check the Quotient",
+    unit: "10.2", objective: "Ước lượng và chia theo các bội của số chia, kiểm tra thương và vận dụng vào bài toán.",
+    source: "LB 10.2 Q1, tr. 138–139; WB 10.2 Q6–8, tr. 112–113; giáo án Buổi 4",
+    route: [
+      { name: "Vịnh số tương thích", recap: "Ước lượng thương", skill: "Ước lượng phép chia bằng các cặp số dễ tính.", coach: "Em chọn cặp số nào để ước lượng gần đúng?" },
+      { name: "Eo biển thương từng phần", recap: "Thương từng phần", skill: "Tách phép chia thành các bội của số chia.", coach: "Mỗi số nhóm tương ứng với số lượng đã bớt nào?" },
+      { name: "Quần đảo kiểm tra thương", recap: "Kiểm tra thương", skill: "Check the Quotient: dùng phép nhân để xác minh thương.", coach: "Làm sao biết đây là thương cuối cùng và số dư hợp lệ?" },
+      { name: "Vịnh chia nhóm", recap: "Vận dụng", skill: "Xếp nhóm, đóng gói và xử lý số dư trong thực tế.", coach: "Câu hỏi yêu cầu số nhóm đầy hay số nhóm đủ chứa hết?" },
+    ],
+    banks: {
+      stage6: [
+        [op("divEstimate", 697, 19, { nearA: 700, nearB: 20 }), op("divEstimate", 603, 21, { nearA: 600, nearB: 20, pickCompatible: true, step: 5 }), op("divEstimate", 904, 28, { nearA: 900, nearB: 30 }), op("divEstimate", 558, 14, { nearA: 560, pickCompatible: true, step: 10 }), op("divEstimate", 341, 13, { nearA: 338 }), op("divEstimate", 756, 25, { nearA: 750 })],
+        [op("divChunk", 936, 12, { chunk: 70 }), op("divChunk", 696, 24, { chunk: 20 }), op("divChunk", 585, 15, { chunk: 30 }), op("divChunk", 714, 21, { chunk: 30 }), op("divChunk", 846, 18, { chunk: 40 }), op("divChunk", 792, 22, { chunk: 30 })],
+        [op("divCheck", 624, 24), op("divCheck", 715, 13), op("divCheck", 828, 36), op("divCheck", 957, 29), op("divCheck", 763, 24), op("divCheck", 851, 23)],
+        [op("divWord", 896, 32, { context: "exact", units: "bút chì", container: "thùng" }), op("divWord", 672, 24, { context: "exact", units: "hạt đếm", container: "túi" }), op("divWord", 675, 24, { context: "ceil", units: "hạt đếm", container: "túi" }), op("divWord", 785, 26, { context: "floor", units: "tờ giấy", container: "gói" }), op("divWord", 912, 38, { context: "exact", units: "thẻ", container: "hộp" }), op("divWord", 625, 24, { context: "ceil" })],
+      ],
+      stage5: [
+        [op("divEstimate", 297, 19, { nearA: 300, nearB: 20 }), op("divEstimate", 403, 21, { nearA: 400, nearB: 20, pickCompatible: true, step: 5 }), op("divEstimate", 304, 28, { nearA: 300, nearB: 30 }), op("divEstimate", 278, 14, { nearA: 280, pickCompatible: true, step: 10 }), op("divEstimate", 211, 13, { nearA: 208 }), op("divEstimate", 202, 24, { nearA: 200, nearB: 25 })],
+        [op("divChunk", 336, 12, { chunk: 20 }), op("divChunk", 216, 24, { chunk: 5 }), op("divChunk", 285, 15, { chunk: 10 }), op("divChunk", 294, 21, { chunk: 10 }), op("divChunk", 396, 18, { chunk: 20 }), op("divChunk", 352, 22, { chunk: 10 })],
+        [op("divCheck", 312, 24), op("divCheck", 195, 13), op("divCheck", 288, 36), op("divCheck", 377, 29), op("divCheck", 283, 24), op("divCheck", 161, 23)],
+        [op("divWord", 256, 32, { context: "exact", units: "bút chì", container: "thùng" }), op("divWord", 168, 24, { context: "exact", units: "hạt đếm", container: "túi" }), op("divWord", 175, 24, { context: "ceil", units: "hạt đếm", container: "túi" }), op("divWord", 185, 26, { context: "floor", units: "tờ giấy", container: "gói" }), op("divWord", 228, 38, { context: "exact", units: "thẻ", container: "hộp" }), op("divWord", 146, 24, { context: "ceil" })],
+      ],
+    },
+    exits: {
+      stage6: [op("divEstimate", 789, 19, { nearA: 800, nearB: 20 }), op("divCheck", 864, 27), op("divWord", 770, 22, { context: "exact", units: "tờ giấy", container: "gói" })],
+      stage5: [op("divEstimate", 389, 19, { nearA: 400, nearB: 20 }), op("divCheck", 216, 27), op("divWord", 330, 22, { context: "exact", units: "tờ giấy", container: "gói" })],
+    },
+  },
+};
+
+// Unit 10.3 and cumulative review. The four waves in each bank follow the lesson plans.
+const divisibilityLessons = {
+  5: {
+    title: "Dấu hiệu chia hết cho 3, 6 và 9",
+    englishTitle: "Tests of divisibility",
+    gameTitle: "Divisibility Sort",
+    unit: "10.3",
+    objective: "Dùng tổng chữ số để xét chia hết cho 3, 9 và kết hợp tính chẵn khi xét chia hết cho 6.",
+    source: "LB 10.3 Q1, Q4 và Q5 · tr. 142–143 · 6Ni.07",
+    route: [
+      { name: "Vịnh tổng chữ số", recap: "Chia hết cho 3", skill: "Cộng tất cả chữ số và kiểm tra bội của 3.", boss: "Cá Đuối", coach: "Tổng chữ số như thế nào thì số ban đầu chia hết cho 3?" },
+      { name: "Eo biển bội của 9", recap: "Chia hết cho 9", skill: "Tìm bội của 9 và so sánh dấu hiệu của 3 với 9.", boss: "Song Dực", coach: "Tổng chia hết cho 3 đã đủ để kết luận chia hết cho 9 chưa? Cho ví dụ." },
+      { name: "Quần đảo điều kiện kép", recap: "Chia hết cho 6", skill: "Kiểm tra đồng thời tổng chữ số và chữ số cuối.", boss: "Hải Long", coach: "Nêu đủ hai điều kiện để một số chia hết cho 6." },
+      { name: "Vịnh phân loại", recap: "Phân loại 3, 6, 9", skill: "Tìm tất cả các dấu hiệu chia hết phù hợp với mỗi số.", boss: "Hạm đội Lam", coach: "Một số có thể chia hết cho 9 mà không chia hết cho 6 khi nào?" },
+    ],
+    banks: {
+      stage6: [
+        [
+          { type: "digitSum", n: 12321, divisor: 3, topic: "div3" },
+          { type: "divisibilityChoice", numbers: [935, 9203, 43719], divisor: 3, topic: "div3" },
+          { type: "divisibilityChoice", numbers: [1835, 2736, 2011], divisor: 3, topic: "div3" },
+          { type: "divisibilityFromList", numbers: [213, 214, 531, 125], divisor: 3, topic: "div3" },
+          { type: "digitSum", n: 14058, divisor: 3, topic: "div3" },
+          { type: "nextMultiple", n: 119, divisor: 3, topic: "div3" },
+        ],
+        [
+          { type: "nextMultiple", n: 99, divisor: 9, topic: "div9" },
+          { type: "divisibilityChoice", numbers: [243, 246, 254], divisor: 9, topic: "div9" },
+          { type: "divisibilityChoice", numbers: [1323, 1326, 5901], divisor: 9, topic: "div9" },
+          { type: "divisibilityFromList", numbers: [144, 227, 351, 132], divisor: 9, topic: "div9" },
+          { type: "nextMultiple", n: 126, divisor: 9, topic: "div9" },
+          { type: "divisibilityChoice", numbers: [5361, 7125, 7164], divisor: 9, topic: "div9" },
+        ],
+        [
+          { type: "divisibilityChoice", numbers: [114, 117, 124], divisor: 6, topic: "div6" },
+          { type: "divisibilityRange", low: 90, high: 100, divisor: 6, topic: "div6" },
+          { type: "divisibilityFromList", numbers: [231, 234, 242, 252], divisor: 6, topic: "div6" },
+          { type: "divisibilityChoice", numbers: [4312, 4314, 4317], divisor: 6, topic: "div6" },
+          { type: "divisibilitySort", n: 213, topic: "divisibility" },
+          { type: "divisibilityRange", low: 118, high: 124, divisor: 6, topic: "div6" },
+        ],
+        [
+          { type: "divisibilitySort", n: 154, topic: "divisibility" },
+          { type: "divisibilitySort", n: 1485, topic: "divisibility" },
+          { type: "divisibilitySort", n: 7128, topic: "divisibility" },
+          { type: "divisibilitySort", n: 258, topic: "divisibility" },
+          { type: "divisibilitySort", n: 234, topic: "divisibility" },
+          { type: "divisibilitySort", n: 2114, topic: "divisibility" },
+        ],
+      ],
+      stage5: [
+        [
+          { type: "digitSum", n: 321, divisor: 3, topic: "div3" },
+          { type: "divisibilityChoice", numbers: [154, 231, 208], divisor: 3, topic: "div3" },
+          { type: "divisibilityChoice", numbers: [421, 426, 514], divisor: 3, topic: "div3" },
+          { type: "divisibilityFromList", numbers: [123, 124, 351, 125], divisor: 3, topic: "div3" },
+          { type: "digitSum", n: 758, divisor: 3, topic: "div3" },
+          { type: "nextMultiple", n: 89, divisor: 3, topic: "div3" },
+        ],
+        [
+          { type: "nextMultiple", n: 72, divisor: 9, topic: "div9" },
+          { type: "divisibilityChoice", numbers: [243, 246, 254], divisor: 9, topic: "div9" },
+          { type: "divisibilityChoice", numbers: [328, 324, 327], divisor: 9, topic: "div9" },
+          { type: "divisibilityFromList", numbers: [126, 146, 261, 132], divisor: 9, topic: "div9" },
+          { type: "nextMultiple", n: 99, divisor: 9, topic: "div9" },
+          { type: "divisibilityChoice", numbers: [536, 542, 549], divisor: 9, topic: "div9" },
+        ],
+        [
+          { type: "divisibilityChoice", numbers: [114, 117, 124], divisor: 6, topic: "div6" },
+          { type: "divisibilityRange", low: 30, high: 40, divisor: 6, topic: "div6" },
+          { type: "divisibilityFromList", numbers: [141, 144, 148, 156], divisor: 6, topic: "div6" },
+          { type: "divisibilityChoice", numbers: [311, 314, 318], divisor: 6, topic: "div6" },
+          { type: "divisibilitySort", n: 213, topic: "divisibility" },
+          { type: "divisibilityRange", low: 61, high: 67, divisor: 6, topic: "div6" },
+        ],
+        [
+          { type: "divisibilitySort", n: 154, topic: "divisibility" },
+          { type: "divisibilitySort", n: 315, topic: "divisibility" },
+          { type: "divisibilitySort", n: 234, topic: "divisibility" },
+          { type: "divisibilitySort", n: 258, topic: "divisibility" },
+          { type: "divisibilitySort", n: 405, topic: "divisibility" },
+          { type: "divisibilitySort", n: 146, topic: "divisibility" },
+        ],
+      ],
+    },
+    exits: {
+      stage6: [
+        { type: "divisibilityChoice", numbers: [4527, 4528, 4531], divisor: 3, topic: "div3" },
+        { type: "divisibilityChoice", numbers: [5361, 5428, 5427], divisor: 9, topic: "div9" },
+        { type: "divisibilityFromList", numbers: [327, 336], divisor: 6, topic: "div6" },
+      ],
+      stage5: [
+        { type: "divisibilityChoice", numbers: [528, 529, 527], divisor: 3, topic: "div3" },
+        { type: "divisibilityChoice", numbers: [567, 647, 671], divisor: 9, topic: "div9" },
+        { type: "divisibilityFromList", numbers: [237, 246], divisor: 6, topic: "div6" },
+      ],
+    },
+  },
+  6: {
+    title: "Vận dụng và tổng ôn Unit 10",
+    englishTitle: "Apply and review Unit 10",
+    gameTitle: "Unit 10 Challenge",
+    unit: "10.3",
+    objective: "Vận dụng phép nhân, phép chia và dấu hiệu chia hết qua sơ đồ Venn và bài tìm chữ số còn thiếu.",
+    source: "LB 10.3 Q6, Q9 và Check your progress · tr. 143–145 · 6Ni.04, 6Ni.05, 6Ni.07",
+    route: [
+      { name: "Vịnh phép nhân", recap: "Phép nhân", skill: "Ước lượng và tính tích với số có một hoặc hai chữ số.", boss: "Cá Đuối", coach: "Vì sao phải ghi đủ giá trị hàng chục khi tách hai tích riêng?" },
+      { name: "Eo biển phép chia", recap: "Phép chia", skill: "Ước lượng thương, tìm thương và kiểm tra số dư.", boss: "Song Dực", coach: "Em dùng phép nhân và số dư kiểm tra phép chia bằng cách nào?" },
+      { name: "Quần đảo Venn", recap: "Phân loại số", skill: "Đặt số vào đúng miền của sơ đồ chia hết cho 3, 6 và 9.", boss: "Hải Long", coach: "Vì sao mọi số ở giao của hai vòng 6 và 9 đều là bội của 18?" },
+      { name: "Vịnh chữ số bí mật", recap: "Chữ số còn thiếu", skill: "Tìm tất cả chữ số có thể điền và giải thích vì sao.", boss: "Hạm đội Lam", coach: "Khi nào chữ số 0 có thể điền vào ô trống? Em biết mình đã tìm đủ cách chưa?" },
+    ],
+    banks: {
+      stage6: [
+        [
+          { type: "mulEstimate", a: 2306, b: 7, topic: "multiply" },
+          { type: "mulProduct", a: 2416, b: 7, topic: "multiply" },
+          { type: "mulProduct", a: 1308, b: 24, topic: "multiply" },
+          { type: "partialTens", a: 1804, b: 26, topic: "multiply" },
+          { type: "mulEstimate", a: 4582, b: 6, topic: "multiply" },
+          { type: "mulProduct", a: 627, b: 43, topic: "multiply" },
+        ],
+        [
+          { type: "divRemainder", a: 794, b: 6, topic: "divide" },
+          { type: "divExact", a: 864, b: 24, topic: "divide" },
+          { type: "divEstimate", a: 815, b: 9, nearA: 810, topic: "divide" },
+          { type: "divRemainder", a: 875, b: 26, topic: "divide" },
+          { type: "divExact", a: 468, b: 18, topic: "divide" },
+          { type: "divRemainder", a: 915, b: 7, topic: "divide" },
+        ],
+        [
+          { type: "vennClassify", n: 16, topic: "divisibility" },
+          { type: "vennClassify", n: 21, topic: "divisibility" },
+          { type: "vennClassify", n: 24, topic: "divisibility" },
+          { type: "vennClassify", n: 27, topic: "divisibility" },
+          { type: "vennClassify", n: 36, topic: "divisibility" },
+          { type: "vennClassify", n: 342, topic: "divisibility" },
+        ],
+        [
+          { type: "missingDigits", pattern: "46□1", divisors: [3], topic: "divisibility" },
+          { type: "missingDigits", pattern: "4□2", divisors: [6, 9], topic: "divisibility" },
+          { type: "missingDigits", pattern: "81□", divisors: [6], topic: "divisibility" },
+          { type: "missingDigits", pattern: "5□4", divisors: [3], topic: "divisibility" },
+          { type: "missingDigits", pattern: "27□8", divisors: [9], topic: "divisibility" },
+          { type: "missingDigits", pattern: "92□", divisors: [6], topic: "divisibility" },
+        ],
+      ],
+      stage5: [
+        [
+          { type: "mulEstimate", a: 306, b: 7, topic: "multiply" },
+          { type: "mulProduct", a: 416, b: 7, topic: "multiply" },
+          { type: "mulProduct", a: 308, b: 24, topic: "multiply" },
+          { type: "partialTens", a: 804, b: 26, topic: "multiply" },
+          { type: "mulEstimate", a: 582, b: 6, topic: "multiply" },
+          { type: "mulProduct", a: 67, b: 43, topic: "multiply" },
+        ],
+        [
+          { type: "divRemainder", a: 394, b: 6, topic: "divide" },
+          { type: "divExact", a: 312, b: 12, topic: "divide" },
+          { type: "divEstimate", a: 415, b: 8, nearA: 400, topic: "divide" },
+          { type: "divRemainder", a: 375, b: 16, topic: "divide" },
+          { type: "divExact", a: 384, b: 12, topic: "divide" },
+          { type: "divRemainder", a: 285, b: 7, topic: "divide" },
+        ],
+        [
+          { type: "vennClassify", n: 8, topic: "divisibility" },
+          { type: "vennClassify", n: 15, topic: "divisibility" },
+          { type: "vennClassify", n: 30, topic: "divisibility" },
+          { type: "vennClassify", n: 45, topic: "divisibility" },
+          { type: "vennClassify", n: 54, topic: "divisibility" },
+          { type: "vennClassify", n: 162, topic: "divisibility" },
+        ],
+        [
+          { type: "missingDigits", pattern: "6□1", divisors: [3], topic: "divisibility" },
+          { type: "missingDigits", pattern: "1□2", divisors: [6, 9], topic: "divisibility" },
+          { type: "missingDigits", pattern: "24□", divisors: [6], topic: "divisibility" },
+          { type: "missingDigits", pattern: "2□7", divisors: [3], topic: "divisibility" },
+          { type: "missingDigits", pattern: "7□4", divisors: [9], topic: "divisibility" },
+          { type: "missingDigits", pattern: "51□", divisors: [6], topic: "divisibility" },
+        ],
+      ],
+    },
+    exits: {
+      stage6: [
+        { type: "mulProduct", a: 2104, b: 23, topic: "multiply" },
+        { type: "divRemainder", a: 756, b: 24, topic: "divide" },
+        { type: "divisibilitySort", n: 654, topic: "divisibility" },
+      ],
+      stage5: [
+        { type: "mulProduct", a: 204, b: 23, topic: "multiply" },
+        { type: "divRemainder", a: 356, b: 24, topic: "divide" },
+        { type: "divisibilitySort", n: 246, topic: "divisibility" },
+      ],
+    },
+  },
+};
+
+const unitDivOperationTypes = new Set(["mulEstimate", "mulProduct", "partialTens", "mulError", "divEstimate", "divExact", "divRemainder", "divisionMixed"]);
+const unitDivTests = [3, 6, 9];
+const unitDivSets = ["none", "3", "3,6", "3,9", "3,6,9"];
+const unitDivVennLabels = {
+  none: "Ngoài vùng 3",
+  "3": "Chỉ vùng 3",
+  "3,6": "Vòng 6, ngoài 9",
+  "3,9": "Vòng 9, ngoài 6",
+  "3,6,9": "Phần giao 6 và 9",
+};
+
+function unitDivDigitSum(n) {
+  return [...String(n)].reduce((total, digit) => total + Number(digit), 0);
+}
+
+function unitDivMembers(n) {
+  return unitDivTests.filter(divisor => n % divisor === 0);
+}
+
+function unitDivCanonical(values) {
+  return [...new Set(values)].sort((a, b) => a - b).join(",") || "none";
+}
+
+function unitDivListText(values) {
+  return values.length ? values.map(value => formatNumber(value)).join(", ") : "không có số nào";
+}
+
+function unitDivEquation(spec) {
+  if (spec.pattern) return spec.pattern;
+  if (spec.numbers) return spec.numbers.map(number => formatNumber(number)).join(" · ");
+  if (spec.low !== undefined) return `${formatNumber(spec.low)} < n < ${formatNumber(spec.high)}`;
+  return formatNumber(spec.n);
+}
+
+function unitDivRule(divisor) {
+  if (divisor === 6) return "Một số chia hết cho 6 khi tổng các chữ số chia hết cho 3 và chữ số tận cùng chẵn.";
+  return `Một số chia hết cho ${divisor} khi tổng các chữ số chia hết cho ${divisor}.`;
+}
+
+function unitDivEvidence(n, divisor) {
+  const sum = unitDivDigitSum(n);
+  const verdict = n % divisor === 0 ? "chia hết" : "không chia hết";
+  if (divisor === 6) {
+    const parity = n % 2 === 0 ? "chẵn" : "lẻ";
+    const sumCheck = sum % 3 === 0 ? "chia hết cho 3" : "không chia hết cho 3";
+    return `${formatNumber(n)} có tổng chữ số ${sum} (${sumCheck}) và là số ${parity}, nên ${verdict} cho 6.`;
+  }
+  return `${formatNumber(n)} có tổng chữ số ${sum}. Tổng này ${verdict} cho ${divisor}, nên số ban đầu cũng ${verdict} cho ${divisor}.`;
+}
+
+function unitDivAllExplanation(n) {
+  const sum = unitDivDigitSum(n);
+  const members = unitDivMembers(n);
+  const yes3 = sum % 3 === 0 ? "đạt" : "không đạt";
+  const yes9 = sum % 9 === 0 ? "đạt" : "không đạt";
+  const yes6 = n % 6 === 0 ? "thỏa đồng thời" : "chưa đồng thời thỏa";
+  const parity = n % 2 === 0 ? "chẵn" : "lẻ";
+  const result = members.length ? `Chia hết cho ${unitDivListText(members)}.` : "Không chia hết cho số nào trong ba số 3, 6, 9.";
+  return `Tổng chữ số là ${sum}, ${yes3} dấu hiệu 3 và ${yes9} dấu hiệu 9. Số ${formatNumber(n)} ${parity}, ${yes6} hai điều kiện của 6 (chia hết cho 3 và chẵn). ${result}`;
+}
+
+function unitDivAllowedDigits(pattern) {
+  return Array.from({ length: 10 }, (_, digit) => digit).filter(digit => digit !== 0 || !pattern.startsWith("□"));
+}
+
+function unitDivDigitSolutions(pattern, divisors) {
+  return unitDivAllowedDigits(pattern).filter(digit => {
+    const number = Number(pattern.replace("□", String(digit)));
+    return divisors.every(divisor => number % divisor === 0);
+  });
+}
+
+// Return exactly two distinct distractors, retaining only plausible values.
+function unitDivNumericChoices(answer, guesses) {
+  const wrong = [...new Set(guesses)].filter(value => Number.isSafeInteger(value) && value > 0 && value !== answer);
+  if (wrong.length < 2) throw new RangeError("A divisibility question requires two distractors");
+  return [answer, ...wrong.slice(0, 2)];
+}
+
+function unitDivSubsetChoices(values, correctValues, preferred, allowNone) {
+  const answer = unitDivCanonical(correctValues);
+  const complement = values.filter(value => !correctValues.includes(value));
+  const guesses = [
+    ...preferred,
+    ...correctValues.map(value => correctValues.filter(item => item !== value)),
+    ...complement.map(value => [...correctValues, value]),
+    complement,
+    ...values.map(value => [value]),
+    [],
+  ];
+  const wrong = [...new Set(guesses.map(unitDivCanonical))]
+    .filter(value => value !== answer && (allowNone || value !== "none"));
+  if (wrong.length < 2) throw new RangeError("A set question requires two distractors");
+  return [answer, ...wrong.slice(0, 2)];
+}
+
+function unitDivSortDetails(spec) {
+  const answer = unitDivCanonical(unitDivMembers(spec.n));
+  const answerValues = unitDivMembers(spec.n);
+  const venn = spec.type === "vennClassify";
+  const distance = value => {
+    const other = value === "none" ? [] : value.split(",").map(Number);
+    return unitDivTests.filter(divisor => other.includes(divisor) !== answerValues.includes(divisor)).length;
+  };
+  const plausible = unitDivSets.filter(value => value !== answer).sort((a, b) => distance(a) - distance(b));
+  // For a sorting question, test the misconception that 6 or 9 may be factors without 3.
+  const omittedThree = unitDivCanonical(answerValues.filter(divisor => divisor !== 3));
+  const wrong = !venn && answerValues.length > 1 ? [omittedThree, plausible[0]] : plausible.slice(0, 2);
+  const explanation = unitDivAllExplanation(spec.n) + (venn ? ` Em đặt số này ở ${unitDivVennLabels[answer].toLowerCase()}.` : "");
+  return {
+    title: venn ? "Chọn miền sơ đồ Venn" : "Phân loại dấu hiệu chia hết",
+    englishTitle: venn ? "Choose the Venn diagram region" : "Divisibility Sort",
+    instruction: venn
+      ? "Hai vòng 6 và 9 nằm trong miền của các bội của 3. Xác định các dấu hiệu phù hợp và vùng chứa số bên dưới."
+      : "Trong 3, 6 và 9, chọn đầy đủ các số là ước của số bên dưới.",
+    reasonPrompt: "Nêu tổng chữ số (digit sum), tính chẵn lẻ (parity) và ba kết luận của em.",
+    hint: "Cộng tất cả chữ số. Xét dấu hiệu 3 và 9, rồi kiểm tra thêm tính chẵn cho dấu hiệu 6.",
+    answer, answerKind: "set", allowedValues: unitDivTests, allowNone: true,
+    choices: [answer, ...wrong], explanation,
+    ...(venn ? { venn: true, choiceLabels: unitDivVennLabels } : {}),
+  };
+}
+
+function unitDivMissingDetails(spec) {
+  const { pattern, divisors } = spec;
+  const allowedValues = unitDivAllowedDigits(pattern);
+  const correctValues = unitDivDigitSolutions(pattern, divisors);
+  if (!correctValues.length) throw new RangeError("The missing-digit question has no solution");
+  const answer = unitDivCanonical(correctValues);
+  const fixedSum = [...pattern.replace("□", "")].reduce((sum, digit) => sum + Number(digit), 0);
+  const sumDivisor = divisors.includes(9) ? 9 : 3;
+  const fromSum = allowedValues.filter(digit => (fixedSum + digit) % sumDivisor === 0);
+  const condition = divisors.length === 1 ? `cho ${divisors[0]}` : `cho cả ${divisors.join(" và ")}`;
+  const withParity = divisors.includes(6);
+  let parityExplanation = "";
+  if (withParity) {
+    parityExplanation = pattern.endsWith("□")
+      ? " Ô trống ở hàng đơn vị nên chỉ giữ những chữ số chẵn trong các lựa chọn này."
+      : ` Chữ số tận cùng là ${pattern.at(-1)}, một chữ số chẵn, nên điều kiện chẵn đã thỏa.`;
+  }
+  const explanation = `Tổng chữ số cố định là ${fixedSum}. Theo dấu hiệu ${sumDivisor}, tổng mới ${fixedSum} + □ phải chia hết cho ${sumDivisor}. Các chữ số đạt điều kiện tổng là ${unitDivListText(fromSum)}.${parityExplanation} Vậy tất cả nghiệm là ${unitDivListText(correctValues)}.`;
+  const preferred = [fromSum, allowedValues.filter(digit => digit % 2 === 0),
+    allowedValues.filter(digit => (fixedSum + digit) % (sumDivisor === 9 ? 3 : 9) === 0)];
+  return {
+    title: "Tìm tất cả chữ số còn thiếu",
+    englishTitle: "Find all possible missing digits",
+    instruction: `Điền một chữ số vào ô □ sao cho số thu được chia hết ${condition}. Chọn tất cả chữ số có thể điền.`,
+    reasonPrompt: "Tổng các chữ số đã biết là bao nhiêu? Em đã xét đủ các tổng và điều kiện chẵn chưa?",
+    hint: `Cộng các chữ số đã có, rồi tìm các tổng từ ${fixedSum} đến ${fixedSum + 9} chia hết cho ${sumDivisor}. ${withParity ? "Kiểm tra chữ số cuối chẵn nữa." : "Đừng quên ô trống có thể là 0."}`,
+    answer, answerKind: "set", allowedValues, allowNone: false,
+    choices: unitDivSubsetChoices(allowedValues, correctValues, preferred, false), explanation,
+  };
+}
+
+function unitDivListDetails(spec, typed) {
+  const { numbers, divisor } = spec;
+  const correctValues = numbers.filter(number => number % divisor === 0);
+  const explanation = numbers.map(number => unitDivEvidence(number, divisor)).join(" ");
+  const hint = unitDivRule(divisor);
+  const reasonPrompt = divisor === 6 ? "Nêu tổng chữ số và tính chẵn lẻ của từng số để giải thích." : "Nêu tổng chữ số và kiểm tra xem tổng có chia hết hay không.";
+  if (spec.type === "divisibilityChoice") {
+    if (correctValues.length !== 1) throw new RangeError("The divisibility choice must have exactly one answer");
+    return {
+      title: `Chọn số chia hết cho ${divisor}`, englishTitle: `Choose the number divisible by ${divisor}`,
+      instruction: typed ? "Trong ba số dưới đây có đúng một đáp án. Em nhập số đó và giải thích."
+        : `Số nào bên dưới chia hết cho ${divisor}?`,
+      answer: correctValues[0], answerKind: "number", choices: numbers, explanation, hint, reasonPrompt,
+    };
+  }
+  const ruleOnly = numbers.filter(number => unitDivDigitSum(number) % (divisor === 9 ? 3 : divisor === 6 ? 3 : 9) === 0);
+  const preferred = divisor === 6 ? [ruleOnly, numbers.filter(number => number % 2 === 0)] : [ruleOnly];
+  return {
+    title: `Tìm tất cả số chia hết cho ${divisor}`, englishTitle: `Find all numbers divisible by ${divisor}`,
+    instruction: `Trong dãy số bên dưới, chọn tất cả các số chia hết cho ${divisor}.`,
+    answer: unitDivCanonical(correctValues), answerKind: "set", allowedValues: [...numbers].sort((a, b) => a - b), allowNone: true,
+    choices: unitDivSubsetChoices(numbers, correctValues, preferred, true), explanation, hint, reasonPrompt,
+  };
+}
+
+function unitDivNumberDetails(spec) {
+  const { type, n, divisor } = spec;
+  if (type === "digitSum") {
+    const digits = [...String(n)].map(Number);
+    const answer = unitDivDigitSum(n);
+    return {
+      title: "Tính tổng chữ số", englishTitle: "Find the digit sum",
+      instruction: `Cộng tất cả chữ số của số bên dưới trước khi xét dấu hiệu chia hết cho ${divisor}.`,
+      answer, answerKind: "number",
+      choices: unitDivNumericChoices(answer, [answer - digits.at(-1), answer - digits[0], answer + 1, answer + 3]),
+      explanation: `${digits.join(" + ")} = ${answer}. Tổng này ${answer % divisor === 0 ? "chia hết" : "không chia hết"} cho ${divisor}, nên số ban đầu cũng ${n % divisor === 0 ? "chia hết" : "không chia hết"} cho ${divisor}.`,
+      hint: "Viết lần lượt từng chữ số, kể cả chữ số 0, rồi cộng chúng.",
+      reasonPrompt: "Em đã cộng các chữ số nào và tổng là bao nhiêu?",
+    };
+  }
+  if (type === "nextMultiple") {
+    const answer = (Math.floor(n / divisor) + 1) * divisor;
+    return {
+      title: `Bội tiếp theo của ${divisor}`, englishTitle: `Find the next multiple of ${divisor}`,
+      instruction: `Tìm bội của ${divisor} nhỏ nhất lớn hơn số bên dưới.`,
+      answer, answerKind: "number",
+      choices: unitDivNumericChoices(answer, [answer - divisor, n + 1, answer + divisor, answer + 1]),
+      explanation: `${answer - divisor} là bội của ${divisor} liền trước ${answer}. Vì ${answer - divisor} ≤ ${n} < ${answer}, bội tiếp theo là ${answer}.`,
+      hint: `Liệt kê các bội của ${divisor}. Chọn bội đầu tiên lớn hơn số đã cho.`,
+      reasonPrompt: "Em tìm bội trước rồi cộng bao nhiêu để được bội cần tìm?",
+    };
+  }
+  const { low, high } = spec;
+  const values = Array.from({ length: high - low - 1 }, (_, index) => low + index + 1);
+  const matching = values.filter(value => value % divisor === 0);
+  if (matching.length !== 1) throw new RangeError("The divisibility interval must contain exactly one matching integer");
+  const answer = matching[0];
+  const wrong = type === "divisibilityRange" && divisor === 6
+    ? [...values.filter(value => value % 3 === 0 && value % 2 === 1), ...values.filter(value => value % 2 === 0), ...values]
+    : values;
+  return {
+    title: `Tìm bội của ${divisor} trong khoảng`, englishTitle: `Find a multiple of ${divisor}`,
+    instruction: `Tìm số nguyên n chia hết cho ${divisor} và nằm giữa hai mốc (không tính các đầu mút).`,
+    answer, answerKind: "number",
+    choices: unitDivNumericChoices(answer, wrong),
+    explanation: `Bội liền trước là ${answer - divisor} và bội liền sau là ${answer + divisor}. Chỉ ${answer} nằm trong khoảng đã cho. ${unitDivEvidence(answer, divisor)}`,
+    hint: divisor === 6 ? "Chỉ xét những số chẵn và sau đó kiểm tra tổng chữ số chia hết cho 3." : unitDivRule(divisor),
+    reasonPrompt: "Vì sao số của em nằm trong khoảng và thỏa dấu hiệu chia hết?",
+  };
+}
+
+function divisibilityQuestion(spec, stage, lesson, id, seed, typed = false) {
+  if (unitDivOperationTypes.has(spec.type)) return operationQuestion(spec, stage, lesson, id, seed, typed);
+  let details;
+  if (["divisibilitySort", "vennClassify"].includes(spec.type)) details = unitDivSortDetails(spec);
+  else if (spec.type === "missingDigits") details = unitDivMissingDetails(spec);
+  else if (spec.numbers) details = unitDivListDetails(spec, typed);
+  else details = unitDivNumberDetails(spec);
+  const { choices, ...content } = details;
+  return Object.freeze({
+    id, lesson, stage, type: spec.type, topic: spec.topic, spec,
+    mistaken: "", equation: unitDivEquation(spec),
+    ...content,
+    options: Object.freeze(typed ? [] : shuffleQuestionOptions(choices, `${String(seed)}:${id}`)),
+  });
+}
+
+function unitDivDifferentCongruent(number, modulus, random, stage, excluded = new Set()) {
+  const length = String(number).length;
+  const min = Math.pow(10, length - 1);
+  const max = Math.min(Math.pow(10, length) - 1, stage === "stage5" ? 999 : 99999);
+  const first = number + Math.ceil((min - number) / modulus) * modulus;
+  const count = Math.floor((max - first) / modulus) + 1;
+  const candidates = [];
+  for (let index = 0; index < count; index++) {
+    const candidate = first + index * modulus;
+    if (candidate !== number && !excluded.has(candidate)) candidates.push(candidate);
+  }
+  // One-digit examples have no different number in the same residue class.
+  if (!candidates.length) {
+    const widerMax = Math.min(max * 10 + 9, stage === "stage5" ? 999 : 99999);
+    for (let candidate = first; candidate <= widerMax; candidate += modulus) {
+      if (candidate !== number && !excluded.has(candidate)) candidates.push(candidate);
+    }
+  }
+  if (!candidates.length) throw new RangeError("No equivalent number for this divisibility example");
+  return candidates[Math.floor(random() * candidates.length)];
+}
+
+function unitDivMissingVariant(spec, random) {
+  const blank = spec.pattern.indexOf("□");
+  const numbers = Array.from(spec.pattern, (digit, index) => {
+    if (index === blank) return "□";
+    if (index === spec.pattern.length - 1 && spec.divisors.includes(6)) return String(2 * Math.floor(random() * 5));
+    if (index === 0) return String(1 + Math.floor(random() * 9));
+    return String(Math.floor(random() * 10));
+  });
+  return { ...spec, pattern: numbers.join("") };
+}
+
+function unitDivVariant(spec, stage, random) {
+  if (spec.pattern) return unitDivMissingVariant(spec, random);
+  if (spec.numbers) {
+    const excluded = new Set(spec.numbers);
+    const numbers = spec.numbers.map(number => {
+      // Residue modulo 18 preserves digit-sum and parity conclusions, including common errors.
+      const result = unitDivDifferentCongruent(number, 18, random, stage, excluded);
+      excluded.add(result);
+      return result;
+    });
+    // Reorder the new candidates so their roles do not reveal the previous answer.
+    return { ...spec, numbers: shuffleQuestionOptions(numbers, random()) };
+  }
+  if (spec.low !== undefined) {
+    const gap = spec.high - spec.low;
+    const low = unitDivDifferentCongruent(spec.low, spec.divisor, random, stage);
+    return { ...spec, low, high: low + gap };
+  }
+  if (["divisibilitySort", "vennClassify"].includes(spec.type)) {
+    // Preserve both digit-sum tests and alternate parity, so the learner must recheck 6.
+    const residue = (spec.n + 9) % 18;
+    const length = Math.max(2, String(spec.n).length);
+    const min = 10 ** (length - 1);
+    const anchor = min + ((residue - min % 18 + 18) % 18);
+    const target = unitDivDifferentCongruent(anchor, 18, random, stage, new Set([spec.n]));
+    return { ...spec, n: target };
+  }
+  const modulus = spec.type === "nextMultiple" ? spec.divisor : 18;
+  return { ...spec, n: unitDivDifferentCongruent(spec.n, modulus, random, stage) };
+}
+
+function divisibilityRepair(question, seed, usedEquations = new Set()) {
+  const { lesson, stage, spec } = question;
+  const forbidden = new Set(usedEquations);
+  const lessonBank = divisibilityLessons[lesson];
+  const originalSpecs = [...lessonBank.banks[stage].flat(), ...lessonBank.exits[stage]];
+  for (const original of originalSpecs) {
+    const equation = unitDivOperationTypes.has(original.type)
+      ? operationQuestion(original, stage, lesson, "exclude", 0, true).equation
+      : unitDivEquation(original);
+    forbidden.add(equation);
+  }
+  if (unitDivOperationTypes.has(spec.type)) return operationRepair(question, seed, forbidden);
+
+  forbidden.add(question.equation);
+  const random = questionRandom(`${String(seed)}:${question.id}:repair-divisibility`);
+  const originalDigits = spec.pattern ? unitDivDigitSolutions(spec.pattern, spec.divisors) : null;
+  // Some rules force a single possible answer set once zero membership and the number
+  // of solutions have been fixed, even though the given digits can still change.
+  const mustKeepDigitSet = originalDigits && (originalDigits.includes(0)
+    || (originalDigits.length === 1 && spec.pattern.endsWith("□")
+      && spec.divisors.includes(6) && !spec.divisors.includes(9)));
+  const stageMaximum = stage === "stage5" ? 999 : 99999;
+  let fallback = null;
+  for (let attempt = 0; attempt < 512; attempt++) {
+    const variant = unitDivVariant(spec, stage, random);
+    const equation = unitDivEquation(variant);
+    if (forbidden.has(equation) || variant.high > stageMaximum) continue;
+    if (originalDigits) {
+      const digits = unitDivDigitSolutions(variant.pattern, variant.divisors);
+      if (digits.length !== originalDigits.length || digits.includes(0) !== originalDigits.includes(0)) continue;
+      // Prefer changes to the correct digit set as well as to the visible question.
+      if (!mustKeepDigitSet && unitDivCanonical(digits) === question.answer) {
+        fallback ??= variant;
+        continue;
+      }
+    }
+    if (spec.type === "digitSum" && unitDivDigitSum(variant.n) === question.answer) {
+      fallback ??= variant;
+      continue;
+    }
+    return divisibilityQuestion(variant, stage, lesson, `${question.id}:repair:${attempt}:${String(seed)}`, seed);
+  }
+  if (fallback) return divisibilityQuestion(fallback, stage, lesson, `${question.id}:repair:fallback:${String(seed)}`, seed);
+  throw new RangeError("No unused equivalent divisibility question");
 }
 
 const laneOffsets = [[0], [-15, 15], [-23, 0, 23], [-30, -10, 10, 30], [-37, -19, 0, 19, 37]];
@@ -1145,14 +2390,16 @@ class Flight {
   constructor() {
     this.difficulty = "standard";
     this.mode = "classroom";
+    this.lesson = 1;
     this.reset();
   }
 
-  configure({ difficulty = this.difficulty, mode = this.mode } = {}) {
+  configure({ difficulty = this.difficulty, mode = this.mode, lesson = this.lesson } = {}) {
     if (this.phase !== "ready") return false;
     if (Object.hasOwn(flightProfiles, difficulty)) this.difficulty = difficulty;
     if (mode === "independent" || mode === "free") mode = "full";
     if (Object.hasOwn(reviewModes, mode)) this.mode = mode;
+    this.lesson = lessonNumber(lesson);
     return true;
   }
 
@@ -1231,8 +2478,13 @@ class Flight {
     if (this.phase === "paused") this.phase = "flight";
   }
 
+  get route() {
+    return unitLesson(this.lesson).route;
+  }
+
   get sector() {
-    return lessonRoute[this.sectorIndex];
+    const sector = this.route[this.sectorIndex];
+    return { ...sector, boss: lessonRoute[this.sectorIndex].boss };
   }
 
   get tune() {
@@ -1622,7 +2874,7 @@ class Flight {
     this.boss.warningTargets = [];
     this.hostile = [];
     this.history.push(this.sectorCorrect);
-    this.phase = this.sectorIndex === lessonRoute.length - 1 ? "won" : "sector-clear";
+    this.phase = this.sectorIndex === this.route.length - 1 ? "won" : "sector-clear";
     this.events.push({ type: this.phase });
   }
 
@@ -2301,21 +3553,65 @@ class FlightView {
 }
 
 const SESSION_KEY = "algocore.math-squadron.classroom.v1";
+const SELECTED_LESSON_KEY = "algocore.math-squadron.last-lesson";
 const CLASS_SECONDS = 30 * 60;
 const REVIEW_SECONDS = 24 * 60;
 const EXIT_SECONDS = 25 * 60;
 const difficultyLabels = { easy: "Dễ", standard: "Tiêu chuẩn", challenge: "Thử thách" };
-const stageLabels = { stage6: "Stage 6 · Unit 10.1", stage5: "Stage 5 · Nền tảng" };
-const topicLabels = { estimate: "Ước lượng", product: "Tích chính xác", repair: "Sửa lỗi" };
+const stageLabels = { stage6: "Stage 6", stage5: "Stage 5 · Nền tảng" };
+const topicLabels = {
+  estimate: "Ước lượng", product: "Tích chính xác", repair: "Sửa lỗi",
+  tens: "Nhân với hàng chục", partials: "Tích riêng và tích chính xác",
+  mulError: "Kiểm tra và sửa tích riêng", wordMul: "Bài toán phép nhân",
+  divEstimate: "Ước lượng thương", quotient: "Tìm thương",
+  remainder: "Thương và số dư", divisionCheck: "Kiểm tra phép chia",
+  wordDiv: "Bài toán phép chia", fraction: "Số dư và phân số",
+  div3: "Chia hết cho 3", div9: "Chia hết cho 9", div6: "Chia hết cho 6",
+  multiply: "Phép nhân", divide: "Phép chia", divisibility: "Dấu hiệu chia hết",
+};
+
+function questionTopic(question) {
+  return question.topic || question.type;
+}
+
+function topicLabel(question) {
+  return topicLabels[questionTopic(question)] || question.title;
+}
+
+function lessonSummary(lesson) {
+  return `Buổi ${lessonNumber(lesson)} · ${unitLesson(lesson).gameTitle}`;
+}
+
+function sessionKey(lesson = 1) {
+  const number = lessonNumber(lesson);
+  return number === 1 ? SESSION_KEY : `${SESSION_KEY}.lesson-${number}`;
+}
+
+function selectedLesson() {
+  try {
+    return lessonNumber(localStorage.getItem(SELECTED_LESSON_KEY));
+  } catch {
+    return 1;
+  }
+}
+
+function rememberLesson(lesson) {
+  try {
+    localStorage.setItem(SELECTED_LESSON_KEY, String(lessonNumber(lesson)));
+  } catch {
+    // The current run also retains its lesson in memory.
+  }
+}
 
 class StudySession {
   constructor(settings, saved) {
-    this.settings = { ...settings };
-    this.campaign = campaignQuestions(settings.stage, settings.mode, settings.seed);
+    this.settings = { ...settings, lesson: lessonNumber(settings.lesson) };
+    const lesson = this.settings.lesson;
+    this.campaign = campaignQuestions(settings.stage, settings.mode, settings.seed, lesson);
     this.bonus = this.classroom
-      ? campaignQuestions(settings.stage, "full", settings.seed).map((questions, sector) => questions.slice(this.campaign[sector].length))
+      ? campaignQuestions(settings.stage, "full", settings.seed, lesson).map((questions, sector) => questions.slice(this.campaign[sector].length))
       : [];
-    this.exit = exitQuestions(settings.stage, settings.seed);
+    this.exit = exitQuestions(settings.stage, settings.seed, lesson);
     this.records = saved?.records ?? {};
     this.elapsed = saved?.elapsed ?? 0;
   }
@@ -2390,7 +3686,8 @@ class StudySession {
       if (!original.correction) {
         original.correction = {
           ...response, id: question.id, equation: question.equation, expected: question.answer,
-          mistaken: question.mistaken, explanation: question.explanation,
+          mistaken: question.mistaken, explanation: question.explanation, instruction: question.instruction,
+          answerText: formatAnswer(answer, question), expectedText: formatAnswer(question.answer, question),
         };
       }
       return original.correction;
@@ -2402,7 +3699,7 @@ class StudySession {
         kind: ["exit", "bonus"].includes(context.kind) ? context.kind : "campaign",
         sector: context.sector ?? null,
         source: context.source,
-        topic: question.type,
+        topic: questionTopic(question),
         equation: question.equation,
         expected: question.answer,
       };
@@ -2411,11 +3708,16 @@ class StudySession {
   }
 
   topics() {
-    return Object.entries(topicLabels).map(([key, label]) => {
-      const questions = this.campaign.flat().filter(question => question.type === key);
+    const questionsByTopic = new Map();
+    for (const question of this.campaign.flat()) {
+      const key = questionTopic(question);
+      if (!questionsByTopic.has(key)) questionsByTopic.set(key, []);
+      questionsByTopic.get(key).push(question);
+    }
+    return [...questionsByTopic.values()].map(questions => {
       const records = questions.map(question => this.records[question.id]).filter(Boolean);
       return {
-        label,
+        label: topicLabel(questions[0]),
         total: questions.length,
         answered: records.length,
         correct: records.filter(record => record.correct).length,
@@ -2434,16 +3736,18 @@ function validSettings(settings) {
   return settings && Object.hasOwn(difficultyLabels, settings.difficulty)
     && Object.hasOwn(stageLabels, settings.stage)
     && ["classroom", "full"].includes(settings.mode)
+    && (settings.lesson === undefined || (Number.isInteger(settings.lesson) && settings.lesson >= 1 && settings.lesson <= 6))
     && Number.isInteger(settings.seed);
 }
 
-function loadSession() {
+function loadSession(lesson = 1) {
   try {
-    const raw = localStorage.getItem(SESSION_KEY);
+    const raw = localStorage.getItem(sessionKey(lesson));
     if (!raw) return null;
     const saved = JSON.parse(raw);
     if (!validSettings(saved.study?.settings) || !Number.isFinite(saved.study.elapsed) || saved.study.elapsed < 0) return null;
     if (!saved.study.records || !saved.flight || !Number.isInteger(saved.flight.sectorIndex)) return null;
+    if (lessonNumber(saved.study.settings.lesson) !== lessonNumber(lesson)) return null;
     return saved;
   } catch {
     return null;
@@ -2452,9 +3756,10 @@ function loadSession() {
 
 function saveSession(snapshot, claim = false) {
   try {
-    const previous = loadSession();
+    const lesson = lessonNumber(snapshot.study.settings.lesson);
+    const previous = loadSession(lesson);
     if (!claim && previous?.writer && previous.writer !== snapshot.writer) return false;
-    localStorage.setItem(SESSION_KEY, JSON.stringify(snapshot));
+    localStorage.setItem(sessionKey(lesson), JSON.stringify(snapshot));
     return true;
   } catch {
     return false;
@@ -2560,12 +3865,14 @@ const launch = $("start-button");
 const fullscreen = $("fullscreen-button");
 const directions = new Set(["arrowleft", "arrowright", "arrowup", "arrowdown", "a", "d", "w", "s"]);
 const fixedStep = 1 / 90;
+const typedInputs = ["numeric-answer", "quotient-answer", "remainder-answer", "whole-answer", "numerator-answer", "denominator-answer"];
+$("lesson-select").value = String(selectedLesson());
 
 let study = null;
 let studyStage = "";
 let current = null;
 let postReview = false;
-let saved = loadSession();
+let saved = loadSession(selectedLesson());
 let touch = null;
 let autoFire = true;
 let lastFrame = 0;
@@ -2610,7 +3917,16 @@ function readSettings() {
     difficulty: $("difficulty-select").value,
     mode: $("mode-select").value,
     stage: $("math-stage-select").value,
+    lesson: lessonNumber($("lesson-select").value),
     seed: crypto.getRandomValues(new Uint32Array(1))[0],
+  };
+}
+
+function selectedSetup() {
+  return {
+    difficulty: $("difficulty-select").value,
+    mode: $("mode-select").value,
+    lesson: lessonNumber($("lesson-select").value),
   };
 }
 
@@ -2638,7 +3954,8 @@ function saveRun(claim = false) {
 }
 
 function startRun() {
-  saved = loadSession();
+  const settings = readSettings();
+  saved = loadSession(settings.lesson);
   if (saved && saved.studyStage !== "complete" && !window.confirm("Bắt đầu phiên mới và thay phiên cũ trên thiết bị này?")) {
     refreshOverlay();
     return;
@@ -2646,7 +3963,8 @@ function startRun() {
   clearInput();
   accumulated = 0;
   lastFrame = 0;
-  study = new StudySession(readSettings());
+  study = new StudySession(settings);
+  rememberLesson(settings.lesson);
   studyStage = "";
   current = null;
   postReview = false;
@@ -2667,7 +3985,7 @@ function startRun() {
 }
 
 function resumeRun() {
-  saved = loadSession();
+  saved = loadSession($("lesson-select").value);
   if (!saved) return;
   const snapshot = saved;
   try {
@@ -2676,6 +3994,7 @@ function resumeRun() {
     flight.reset();
     flight.configure(study.settings);
     Object.assign(flight, snapshot.flight);
+    flight.lesson = study.settings.lesson;
     flight.events = [];
     studyStage = snapshot.studyStage || "";
     current = snapshot.current || null;
@@ -2685,6 +4004,8 @@ function resumeRun() {
     $("difficulty-select").value = study.settings.difficulty;
     $("mode-select").value = study.settings.mode;
     $("math-stage-select").value = study.settings.stage;
+    $("lesson-select").value = String(study.settings.lesson);
+    rememberLesson(study.settings.lesson);
     lastShot = flight.shotSequence || 0;
     lastClock = -1;
     lastFrame = 0;
@@ -2702,26 +4023,34 @@ function resumeRun() {
     studyStage = "";
     current = null;
     flight.reset();
+    flight.configure(selectedSetup());
     refresh();
     note("Không đọc được phiên đã lưu. Em có thể bắt đầu phiên mới.", 5000, 2);
   }
 }
 
 function returnToSetup() {
-  if (quiz.open) quiz.close();
-  if (report.open) report.close();
   clearInput();
   if (study) {
+    if (!studyStage && flight.phase === "flight") flight.pause();
     saveRun();
-    saved = loadSession();
+    if (!storageAvailable && !window.confirm("Không lưu được phiên này. Em vẫn muốn về màn chọn buổi?")) {
+      lastFrame = 0;
+      refresh();
+      return;
+    }
+    $("lesson-select").value = String(study.settings.lesson);
+    saved = loadSession(study.settings.lesson);
   }
+  if (quiz.open) quiz.close();
+  if (report.open) report.close();
   study = null;
   current = null;
   studyStage = "";
   postReview = false;
   sessionWriter = null;
   flight.reset();
-  flight.configure({ difficulty: $("difficulty-select").value, mode: $("mode-select").value });
+  flight.configure(selectedSetup());
   lastClock = -1;
   displayedStats = "";
   refresh();
@@ -2749,6 +4078,7 @@ function refreshOverlay() {
   pauseButton.firstElementChild.textContent = paused ? "▶" : "Ⅱ";
   $("finish-button").hidden = !study;
   $("quiz-finish").hidden = !study;
+  $("quiz-switch").hidden = !study || !current;
   $("skip-training").hidden = !flying || !training;
   $("study-active").hidden = !flying || training || Boolean(flight.boss) || flight.sectorAnswers >= flight.questionCount;
   $("assist-active").hidden = !flying || !flight.boss || Boolean(flight.boss?.assisted);
@@ -2761,9 +4091,10 @@ function refreshOverlay() {
   $("bonus-button").hidden = true;
   $("sector-results").hidden = true;
 
-  const progress = `Chặng ${flight.sectorIndex + 1} / ${lessonRoute.length}`;
+  const lesson = unitLesson(flight.lesson);
+  const progress = `Chặng ${flight.sectorIndex + 1} / ${flight.route.length}`;
   const count = flight.questionCount;
-  const next = lessonRoute[flight.sectorIndex + 1];
+  const next = flight.route[flight.sectorIndex + 1];
   let screen;
   if (studyStage === "complete") {
     screen = ["Phiên ôn kết thúc", "Kết quả của em", summaryText(), "Xem báo cáo"];
@@ -2781,10 +4112,12 @@ function refreshOverlay() {
     $("begin-exit").hidden = action.kind === "exit";
     $("bonus-button").hidden = !study.nextBonus() || action.kind !== "exit" || study.elapsed >= REVIEW_SECONDS;
     labelButton($("bonus-button"), `Ôn thêm ${study.bonus.flat().length - study.bonusRecords.length} câu`);
+    $("restart-button").hidden = false;
+    labelButton($("restart-button"), "Lưu & đổi buổi");
   } else if (!studyStage) {
     const counts = `${flight.sectorCorrect}/${count} câu đúng`;
     const screens = {
-      ready: ["Estimate & Match · Phiên ôn", "Bảo vệ quần đảo",
+      ready: [`Buổi ${flight.lesson} · ${lesson.gameTitle}`, "Bảo vệ quần đảo",
         $("mode-select").value === "classroom"
           ? "Bốn chặng bay, 18 câu ôn và ba câu tự làm trong 30 phút."
           : "Bốn chặng bay, đủ 24 câu ôn và ba câu tự làm.", saved ? "Bắt đầu phiên mới" : "Bắt đầu tập lái"],
@@ -2810,6 +4143,10 @@ function refreshOverlay() {
       ],
     };
     screen = screens[phase];
+    if (study && ["paused", "lost", "briefing", "sector-clear"].includes(phase)) {
+      $("restart-button").hidden = false;
+      labelButton($("restart-button"), "Lưu & đổi buổi");
+    }
     if (study && (paused || phase === "lost") && !training) {
       if (!flight.boss) {
         $("study-button").hidden = false;
@@ -2835,7 +4172,7 @@ function refreshOverlay() {
   $("coach-prompt").hidden = !screen[4];
   $("coach-prompt").textContent = screen[4] || "";
   if (studyStage === "wrapup") labelButton($("begin-exit"), "Bài cá nhân");
-  if (saved) labelButton($("resume-button"), saved.studyStage === "complete" ? "Xem kết quả đã lưu" : "Tiếp tục phiên đã lưu");
+  if (saved) labelButton($("resume-button"), saved.studyStage === "complete" ? "Xem kết quả đã lưu" : "Tiếp tục buổi đã lưu");
 }
 
 function refreshStats() {
@@ -2844,7 +4181,7 @@ function refreshStats() {
   const correct = study ? study.campaignRecords.filter(record => record.correct).length : 0;
   const total = study ? study.campaignTotal : flight.totalQuestions;
   const answered = study ? study.campaignRecords.length : 0;
-  const snapshot = [lives, lines, sectorCorrect, streak, wave, sectorIndex,
+  const snapshot = [flight.lesson, lives, lines, sectorCorrect, streak, wave, sectorIndex,
     Boolean(boss), history.length, flight.training, count, correct, total, answered, flight.qualifyAt].join("|");
   if (snapshot !== displayedStats) {
     displayedStats = snapshot;
@@ -2868,6 +4205,7 @@ function refreshStats() {
     $("campaign-score").textContent = `${correct}/${total} đúng · ${answered} đã làm · ${history.length}/4 boss`;
     for (const [index, step] of routeSteps.entries()) {
       step.dataset.cleared = String(index < history.length);
+      step.querySelector(".route-name").textContent = flight.route[index].name;
       if (index === sectorIndex) step.setAttribute("aria-current", "step");
       else step.removeAttribute("aria-current");
     }
@@ -2888,8 +4226,14 @@ function refreshStats() {
 function updateClock() {
   const mode = study?.settings.mode || $("mode-select").value;
   const selectedStage = study?.settings.stage || $("math-stage-select").value;
-  const courseLabel = selectedStage === "stage5" ? "Stage 5 / Nền tảng" : "Stage 6 / Unit 10.1";
+  const lessonId = study?.settings.lesson || lessonNumber($("lesson-select").value);
+  const lesson = unitLesson(lessonId);
+  const unit = lessonId === 6 ? "10" : lesson.unit;
+  const courseLabel = selectedStage === "stage5" ? `Stage 5 · Hỗ trợ / Unit ${unit}` : `Stage 6 / Unit ${unit}`;
   if ($("stage-heading").textContent !== courseLabel) $("stage-heading").textContent = courseLabel;
+  const lessonLabel = lessonSummary(lessonId);
+  if ($("lesson-heading").textContent !== lessonLabel) $("lesson-heading").textContent = lessonLabel;
+  $("practice-link").hidden = lessonId !== 1;
   const modeLabel = mode === "classroom" ? "4 chặng bay · Lớp 1:1" : "4 chặng bay · 24 câu";
   if ($("campaign-length").textContent !== modeLabel) $("campaign-length").textContent = modeLabel;
   const elapsed = study?.elapsed || 0;
@@ -2940,16 +4284,53 @@ function showCampaignQuestion() {
 
 function openQuestion(context) {
   clearInput();
-  current = { ...context, hintUsed: false, submitted: false, inputValue: "", reason: "" };
+  current = { ...context, hintUsed: false, submitted: false, inputValue: "", draft: {}, reason: "" };
   renderQuestion(false);
   refresh();
   saveRun();
 }
 
+function answerKind(question) {
+  return question.answerKind || "number";
+}
+
+function renderSetOptions(question) {
+  const container = $("set-options");
+  const values = (question.allowedValues || []).map(String);
+  if (question.allowNone !== false) values.push("none");
+  container.replaceChildren(...values.map(value => {
+    const label = document.createElement("label");
+    label.className = "set-choice";
+    const box = document.createElement("input");
+    box.type = "checkbox";
+    box.value = value;
+    box.setAttribute("data-set-value", "");
+    if (value === "none") box.id = "set-none";
+    box.checked = (current.draft?.set || []).includes(value);
+    const text = document.createElement("span");
+    text.textContent = value === "none" ? "Không có" : formatNumber(Number(value));
+    label.append(box, text);
+    return label;
+  }));
+}
+
+function setAnswerControlsDisabled(disabled) {
+  for (const id of typedInputs) $(id).disabled = disabled;
+  $("set-options").querySelectorAll("input").forEach(input => { input.disabled = disabled; });
+  $("answer-reason").disabled = disabled;
+  $("submit-number").disabled = disabled;
+}
+
+function focusTypedAnswer(kind) {
+  if (kind === "set") $("set-options").querySelector("input")?.focus();
+  else $({ number: "numeric-answer", remainder: "quotient-answer", mixed: "whole-answer" }[kind]).focus();
+}
+
 function renderQuestion(restoring) {
   const { question, kind, source, sector } = current;
-  const numeric = kind === "exit" || kind === "correction";
-  $("quiz-source").textContent = source;
+  const typed = kind === "exit" || kind === "correction";
+  const form = answerKind(question);
+  $("quiz-source").textContent = `Buổi ${study.settings.lesson} · ${source}`;
   $("quiz-count").textContent = kind === "exit"
     ? `Câu ${study.exit.findIndex(item => item.id === question.id) + 1} / 3`
     : kind === "correction" ? "Thử lại"
@@ -2957,22 +4338,30 @@ function renderQuestion(restoring) {
         : `Chặng ${sector + 1} · Câu ${study.campaign[sector].findIndex(item => item.id === question.id) + 1} / ${study.campaign[sector].length}`;
   $("quiz-title").textContent = question.title;
   $("quiz-title").setAttribute("aria-label", question.englishTitle ? `${question.title} · ${question.englishTitle}` : question.title);
-  $("quiz-instruction").textContent = question.instruction;
+  $("quiz-instruction").textContent = question.instruction + (typed && question.venn
+    ? " Đánh dấu tất cả các số mà số đã cho chia hết, kể cả 3 nếu thuộc vòng 6 hoặc 9. Nếu nằm ngoài vùng 3, hãy chọn Không có." : "");
   $("equation").textContent = question.equation;
   $("reported-answer").textContent = question.mistaken || "";
   $("reported-answer").hidden = !question.mistaken;
-  $("options").hidden = numeric;
-  $("quiz-input-row").hidden = !numeric;
-  $("reason-row").hidden = !numeric;
+  $("venn-diagram").hidden = !question.venn;
+  $("options").hidden = typed;
+  $("quiz-input-row").hidden = !typed;
+  $("numeric-input-row").hidden = form !== "number";
+  $("remainder-input-row").hidden = form !== "remainder";
+  $("mixed-input-row").hidden = form !== "mixed";
+  $("set-answer-row").hidden = form !== "set";
+  $("reason-row").hidden = !typed;
   $("answer-reason").value = current.reason || "";
   $("answer-reason").required = kind === "exit";
   $("answer-reason").placeholder = question.reasonPrompt || "Em tính như thế nào?";
-  $("numeric-answer").value = current.inputValue || "";
-  $("numeric-answer").disabled = false;
-  $("answer-reason").disabled = false;
-  $("submit-number").disabled = false;
+  for (const id of typedInputs) {
+    $(id).value = current.draft?.[id] ?? (id === "numeric-answer" ? current.inputValue || "" : "");
+  }
+  if (form === "set" && typed) renderSetOptions(question);
+  else $("set-options").replaceChildren();
+  setAnswerControlsDisabled(false);
   options.forEach((button, index) => {
-    button.lastElementChild.textContent = numeric ? "" : formatNumber(question.options[index]);
+    button.lastElementChild.textContent = typed ? "" : formatAnswer(question.options[index], question);
     button.disabled = false;
     delete button.dataset.result;
   });
@@ -2985,10 +4374,12 @@ function renderQuestion(restoring) {
   $("quiz-feedback").hidden = true;
   $("continue-button").hidden = true;
   $("retry-question").hidden = true;
+  $("submit-number").hidden = false;
   if (!quiz.open) quiz.showModal();
+  $("quiz-content").scrollTop = 0;
   if (current.submitted) showFeedback();
-  else if (!restoring || !numeric) $("quiz-title").focus();
-  else $("numeric-answer").focus();
+  else if (!restoring || !typed) $("quiz-title").focus();
+  else focusTypedAnswer(form);
 }
 
 function submitAnswer(answer, reason = "") {
@@ -3011,13 +4402,29 @@ function submitAnswer(answer, reason = "") {
 
 function submitNumber() {
   if (!current || current.submitted || !["exit", "correction"].includes(current.kind)) return;
-  const value = $("numeric-answer").value;
-  current.inputValue = value;
-  const answer = numericAnswer(value);
+  const form = answerKind(current.question);
+  let answer;
+  let error;
+  if (form === "remainder") {
+    answer = remainderAnswer($("quotient-answer").value, $("remainder-answer").value);
+    error = "Nhập thương và số dư bằng số nguyên không âm. Nếu chia hết, nhập số dư 0.";
+  } else if (form === "mixed") {
+    answer = mixedAnswer($("whole-answer").value, $("numerator-answer").value, $("denominator-answer").value);
+    error = "Nhập phần nguyên, tử số và mẫu số. Mẫu số phải lớn hơn 0 và lớn hơn tử số.";
+  } else if (form === "set") {
+    const chosen = [...$("set-options").querySelectorAll("input:checked")].map(input => input.value);
+    answer = setAnswer(chosen, current.question);
+    error = "Chọn các đáp án đúng trước khi gửi.";
+  } else {
+    current.inputValue = $("numeric-answer").value;
+    answer = numericAnswer(current.inputValue);
+    error = "Nhập một số nguyên, ví dụ 1200 hoặc 1,200.";
+  }
   if (answer === null || answer === undefined) {
-    $("quiz-error").textContent = "Nhập một số nguyên, ví dụ 1200 hoặc 1,200.";
+    $("quiz-error").textContent = error;
     $("quiz-error").hidden = false;
-    $("numeric-answer").focus();
+    focusTypedAnswer(form);
+    $("quiz-error").scrollIntoView({ block: "nearest" });
     return;
   }
   const reason = $("answer-reason").value.trim().slice(0, 300);
@@ -3025,6 +4432,7 @@ function submitNumber() {
     $("quiz-error").textContent = "Hãy ghi một bước tính hoặc giải thích ngắn của em.";
     $("quiz-error").hidden = false;
     $("answer-reason").focus();
+    $("quiz-error").scrollIntoView({ block: "nearest" });
     return;
   }
   submitAnswer(answer, reason);
@@ -3041,9 +4449,8 @@ function showFeedback() {
   });
   $("hint-button").hidden = true;
   $("quiz-error").hidden = true;
-  $("numeric-answer").disabled = true;
-  $("answer-reason").disabled = true;
-  $("submit-number").disabled = true;
+  setAnswerControlsDisabled(true);
+  $("submit-number").hidden = true;
   const feedback = $("quiz-feedback");
   feedback.dataset.correct = exit ? "pending" : String(result.correct);
   const bonus = [];
@@ -3398,25 +4805,24 @@ function reportLine(name, value) {
   return item;
 }
 
-function responseText(answer) {
-  return Number.isFinite(answer) ? formatNumber(answer) : "Chưa làm";
-}
-
 function reportItem(question, label) {
   const record = study.records[question.id];
   const item = document.createElement("article");
   const title = document.createElement("strong");
   const result = document.createElement("p");
-  title.textContent = `${label} · ${topicLabels[question.type]} · ${question.equation}`;
+  title.textContent = `${label} · ${topicLabel(question)} · ${question.equation}`;
   const status = !record ? "Chưa làm" : record.correct ? "Đúng" : "Sai";
   item.dataset.result = !record ? "missing" : record.correct ? "right" : "wrong";
   result.textContent = record
-    ? `${status} · Em trả lời ${responseText(record.answer)} · Đáp án ${responseText(question.answer)}${record.hintUsed ? " · Đã xem gợi ý" : ""}`
+    ? `${status} · Em trả lời ${formatAnswer(record.answer, question)} · Đáp án ${formatAnswer(question.answer, question)}${record.hintUsed ? " · Đã xem gợi ý" : ""}`
     : "Chưa làm";
-  item.append(title, result);
+  const instruction = document.createElement("p");
+  instruction.textContent = question.instruction;
+  item.append(title, instruction, result);
   if (question.mistaken) {
     const prompt = document.createElement("p");
     prompt.textContent = question.mistaken;
+    prompt.style.whiteSpace = "pre-line";
     item.append(prompt);
   }
   if (record && (record.reason || !record.correct || record.kind === "exit")) {
@@ -3428,8 +4834,16 @@ function reportItem(question, label) {
   }
   if (record?.correction) {
     const correction = document.createElement("p");
-    correction.textContent = `Câu tương tự ${record.correction.equation}${record.correction.mistaken ? " · " + record.correction.mistaken : ""} · ${record.correction.correct ? "Đã sửa đúng" : "Cần ôn thêm"} · ${responseText(record.correction.answer)} (đáp án ${responseText(record.correction.expected)})${record.correction.hintUsed ? " · Đã xem gợi ý" : ""}`;
+    const correctionAnswer = record.correction.answerText ?? formatAnswer(record.correction.answer, question);
+    const correctionExpected = record.correction.expectedText ?? formatAnswer(record.correction.expected, question);
+    correction.textContent = `Câu tương tự ${record.correction.equation}${record.correction.mistaken ? " · " + record.correction.mistaken : ""} · ${record.correction.correct ? "Đã sửa đúng" : "Cần ôn thêm"} · ${correctionAnswer} (đáp án ${correctionExpected})${record.correction.hintUsed ? " · Đã xem gợi ý" : ""}`;
+    correction.style.whiteSpace = "pre-line";
     item.append(correction);
+    if (record.correction.instruction) {
+      const prompt = document.createElement("p");
+      prompt.textContent = record.correction.instruction;
+      item.append(prompt);
+    }
     if (record.correction.reason || !record.correction.correct) {
       const explanation = document.createElement("p");
       explanation.textContent = `${record.correction.reason ? "Em giải thích " + record.correction.reason + ". " : ""}${record.correction.explanation || ""}`;
@@ -3448,8 +4862,10 @@ function openReport() {
   const corrections = campaign.filter(record => record.correction?.correct).length;
   const hints = campaign.filter(record => record.hintUsed).length;
   const unassisted = campaign.filter(record => record.correct && !record.hintUsed).length;
+  const lesson = unitLesson(study.settings.lesson);
   $("report-title").textContent = "Báo cáo phiên học";
-  $("report-summary").textContent = `${stageLabels[study.settings.stage]} · ${difficultyLabels[study.settings.difficulty]} · ${study.classroom ? "Lớp 1:1" : "Đầy đủ"} · ${Math.floor(study.elapsed / 60)} phút ${Math.floor(study.elapsed % 60)} giây`;
+  const unit = study.settings.lesson === 6 ? "10" : lesson.unit;
+  $("report-summary").textContent = `${lessonSummary(study.settings.lesson)} · Unit ${unit} · ${stageLabels[study.settings.stage]} · ${difficultyLabels[study.settings.difficulty]} · ${study.classroom ? "Lớp 1:1" : "Đầy đủ"} · ${Math.floor(study.elapsed / 60)} phút ${Math.floor(study.elapsed % 60)} giây`;
   $("report-totals").replaceChildren(
     reportLine("Đúng lần đầu", `${correct}/${study.campaignTotal}`),
     reportLine("Đúng không gợi ý", `${unassisted}/${study.campaignTotal}`),
@@ -3481,20 +4897,24 @@ function openReport() {
 }
 
 function downloadReport() {
+  const lesson = unitLesson(study.settings.lesson);
   const rows = [
-    ["Phiên", stageLabels[study.settings.stage], difficultyLabels[study.settings.difficulty], study.classroom ? "1:1" : "Đầy đủ"],
+    ["Phiên", `Buổi ${study.settings.lesson}`, lesson.gameTitle, study.settings.lesson === 6 ? "10" : lesson.unit,
+      stageLabels[study.settings.stage], difficultyLabels[study.settings.difficulty], study.classroom ? "1:1" : "Đầy đủ"],
     ["Thời gian", formatClock(study.elapsed), "Boss đã hạ", flight.history.length],
     ["Nhóm", "Chặng", "Loại câu", "Bài", "Đề lỗi", "Kết quả lần đầu", "Trả lời", "Đáp án", "Gợi ý", "Câu sửa", "Đề lỗi câu sửa",
-      "Trả lời sửa", "Đáp án sửa", "Kết quả sửa", "Gợi ý sửa", "Giải thích của em", "Giải thích câu sửa của em"],
+      "Trả lời sửa", "Đáp án sửa", "Kết quả sửa", "Gợi ý sửa", "Giải thích của em", "Giải thích câu sửa của em", "Yêu cầu đề", "Yêu cầu câu sửa"],
   ];
   function addQuestion(group, sector, question) {
     const record = study.records[question.id];
     rows.push([
-      group, sector, topicLabels[question.type], question.equation, question.mistaken || "", record ? (record.correct ? "Đúng" : "Sai") : "Chưa làm",
-      record?.answer ?? "", question.answer, record?.hintUsed ? "Có" : "",
-      record?.correction?.equation || "", record?.correction?.mistaken || "", record?.correction?.answer ?? "", record?.correction?.expected ?? "",
+      group, sector, topicLabel(question), question.equation, question.mistaken || "", record ? (record.correct ? "Đúng" : "Sai") : "Chưa làm",
+      record ? formatAnswer(record.answer, question) : "", formatAnswer(question.answer, question), record?.hintUsed ? "Có" : "",
+      record?.correction?.equation || "", record?.correction?.mistaken || "",
+      record?.correction ? (record.correction.answerText ?? formatAnswer(record.correction.answer, question)) : "",
+      record?.correction ? (record.correction.expectedText ?? formatAnswer(record.correction.expected, question)) : "",
       record?.correction ? (record.correction.correct ? "Đúng" : "Sai") : "",
-      record?.correction?.hintUsed ? "Có" : "", record?.reason || "", record?.correction?.reason || "",
+      record?.correction?.hintUsed ? "Có" : "", record?.reason || "", record?.correction?.reason || "", question.instruction, record?.correction?.instruction || "",
     ]);
   }
   for (const [sector, questions] of study.campaign.entries()) {
@@ -3515,7 +4935,7 @@ function downloadReport() {
   const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
   const link = document.createElement("a");
   link.href = url;
-  link.download = "math-squadron-ket-qua.csv";
+  link.download = `math-squadron-buoi-${study.settings.lesson}-ket-qua.csv`;
   link.click();
   setTimeout(() => URL.revokeObjectURL(url), 2000);
 }
@@ -3532,6 +4952,7 @@ launch.addEventListener("click", () => {
 $("resume-button").addEventListener("click", resumeRun);
 $("restart-button").addEventListener("click", returnToSetup);
 $("report-restart").addEventListener("click", returnToSetup);
+$("quiz-switch").addEventListener("click", returnToSetup);
 $("study-active").addEventListener("click", stationReview);
 $("study-button").addEventListener("click", stationReview);
 $("assist-active").addEventListener("click", assistBoss);
@@ -3557,10 +4978,14 @@ $("review-errors").addEventListener("click", () => {
 $("report-close").addEventListener("click", () => report.close());
 $("download-report").addEventListener("click", downloadReport);
 
-for (const id of ["difficulty-select", "mode-select", "math-stage-select"]) {
+for (const id of ["difficulty-select", "mode-select", "math-stage-select", "lesson-select"]) {
   $(id).addEventListener("change", () => {
     if (study) return;
-    flight.configure({ difficulty: $("difficulty-select").value, mode: $("mode-select").value });
+    flight.configure(selectedSetup());
+    if (id === "lesson-select") {
+      rememberLesson(flight.lesson);
+      saved = loadSession(flight.lesson);
+    }
     refresh();
   });
 }
@@ -3586,17 +5011,35 @@ options.forEach((button, index) => button.addEventListener("click", () => {
   if (current?.question.options && !["exit", "correction"].includes(current.kind)) submitAnswer(current.question.options[index]);
 }));
 $("submit-number").addEventListener("click", submitNumber);
-$("numeric-answer").addEventListener("keydown", event => {
-  if (event.key === "Enter") {
-    event.preventDefault();
-    submitNumber();
-  }
-});
-for (const [id, property] of [["numeric-answer", "inputValue"], ["answer-reason", "reason"]]) {
+for (const id of typedInputs) {
+  $(id).addEventListener("keydown", event => {
+    if (event.key === "Enter") {
+      event.preventDefault();
+      submitNumber();
+    }
+  });
   $(id).addEventListener("input", () => {
-    if (current && !current.submitted) current[property] = $(id).value.slice(0, 300);
+    if (!current || current.submitted) return;
+    current.draft ??= {};
+    current.draft[id] = $(id).value.slice(0, 40);
+    if (id === "numeric-answer") current.inputValue = current.draft[id];
   });
 }
+$("answer-reason").addEventListener("input", () => {
+  if (current && !current.submitted) current.reason = $("answer-reason").value.slice(0, 300);
+});
+$("set-options").addEventListener("change", event => {
+  if (!current || current.submitted || !event.target.matches("input[type=checkbox]")) return;
+  const changed = event.target;
+  const boxes = [...$("set-options").querySelectorAll("input")];
+  if (changed.checked) {
+    for (const box of boxes) {
+      if (box !== changed && (changed.value === "none" || box.value === "none")) box.checked = false;
+    }
+  }
+  current.draft ??= {};
+  current.draft.set = boxes.filter(box => box.checked).map(box => box.value);
+});
 $("hint-button").addEventListener("click", () => {
   if (!current || current.submitted || current.kind === "exit") return;
   current.hintUsed = true;
@@ -3672,8 +5115,9 @@ function pauseWhenLeaving() {
 window.addEventListener("blur", pauseWhenLeaving);
 window.addEventListener("pagehide", saveRun);
 window.addEventListener("storage", event => {
-  if (event.key !== SESSION_KEY && event.key !== null) return;
-  const latest = loadSession();
+  const lesson = study?.settings.lesson || lessonNumber($("lesson-select").value);
+  if (event.key !== sessionKey(lesson) && event.key !== null) return;
+  const latest = loadSession(lesson);
   if (!study) {
     saved = latest;
     refreshOverlay();
@@ -3707,7 +5151,7 @@ document.addEventListener("fullscreenchange", () => {
 });
 reduceMotion.addEventListener?.("change", () => { dirty = true; });
 window.addEventListener("load", () => { dirty = true; });
-flight.configure({ difficulty: $("difficulty-select").value, mode: $("mode-select").value });
+flight.configure(selectedSetup());
 setAutoFire(true);
 $("sound-button").textContent = "Âm tắt";
 refresh();

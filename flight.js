@@ -45,14 +45,16 @@ class Flight {
   constructor() {
     this.difficulty = "standard";
     this.mode = "classroom";
+    this.lesson = 1;
     this.reset();
   }
 
-  configure({ difficulty = this.difficulty, mode = this.mode } = {}) {
+  configure({ difficulty = this.difficulty, mode = this.mode, lesson = this.lesson } = {}) {
     if (this.phase !== "ready") return false;
     if (Object.hasOwn(flightProfiles, difficulty)) this.difficulty = difficulty;
     if (mode === "independent" || mode === "free") mode = "full";
     if (Object.hasOwn(reviewModes, mode)) this.mode = mode;
+    this.lesson = lessonNumber(lesson);
     return true;
   }
 
@@ -131,8 +133,13 @@ class Flight {
     if (this.phase === "paused") this.phase = "flight";
   }
 
+  get route() {
+    return unitLesson(this.lesson).route;
+  }
+
   get sector() {
-    return lessonRoute[this.sectorIndex];
+    const sector = this.route[this.sectorIndex];
+    return { ...sector, boss: lessonRoute[this.sectorIndex].boss };
   }
 
   get tune() {
@@ -522,7 +529,7 @@ class Flight {
     this.boss.warningTargets = [];
     this.hostile = [];
     this.history.push(this.sectorCorrect);
-    this.phase = this.sectorIndex === lessonRoute.length - 1 ? "won" : "sector-clear";
+    this.phase = this.sectorIndex === this.route.length - 1 ? "won" : "sector-clear";
     this.events.push({ type: this.phase });
   }
 

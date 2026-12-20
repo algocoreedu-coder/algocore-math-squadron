@@ -106,7 +106,7 @@ h1 {
   letter-spacing: -.062em;
 }
 h1 span { display: block; color: var(--mint) }
-.subtitle { margin: 10px 0 0; color: #d5e7ef; font-size: 14px; font-weight: 670 }
+.lesson-heading { margin: 12px 0 0; color: #d5e7ef; font-size: 15px; font-weight: 750; line-height: 1.35; overflow-wrap: break-word }
 .campaign-length { margin: 8px 0 0; color: var(--gold); font-size: 12px; font-weight: 710 }
 .route-list {
   display: grid;
@@ -220,9 +220,13 @@ canvas {
 .mission-card h2 { margin: 7px 0; font-size: clamp(24px, 3.1vw, 36px); font-weight: 800; line-height: 1.1; letter-spacing: -.035em }
 .mission-card p:not(.eyebrow) { max-width: 40ch; margin: 8px auto 12px; color: #d0e4f0; font-size: 13px; font-weight: 570; line-height: 1.5 }
 .setup-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px 8px; margin-block: 13px 2px; text-align: left }
-.setup-mode, .quick-guide { grid-column: 1 / -1 }
+.mission-card:has(#setup-options:not([hidden])) { gap: 8px; padding: clamp(10px, 3%, 16px) }
+.mission-card:has(#setup-options:not([hidden])) h2 { margin-block: 4px }
+.mission-card:has(#setup-options:not([hidden])) p:not(.eyebrow) { margin-block: 5px 7px }
+.setup-lesson, .setup-mode, .quick-guide { grid-column: 1 / -1 }
+.setup-options > div { min-width: 0 }
 .setup-options label, .quiz label { display: block; margin-bottom: 5px; color: #effdfd; font-size: 12px; line-height: 1.3; font-weight: 750 }
-select, input, textarea {
+select, input[type="text"], textarea {
   width: 100%;
   min-width: 0;
   min-height: 44px;
@@ -234,12 +238,14 @@ select, input, textarea {
   font-size: 14px;
 }
 select { padding-right: 10px; font-weight: 700 }
+#lesson-select { border-color: #8bcbbf }
 .quick-guide { display: grid; gap: 4px; margin-top: 3px; padding: 9px 10px; border-left: 3px solid #6fb9b6; border-radius: 3px; background: #153b4a; color: #d8f2f0; font-size: 12px; line-height: 1.45 }
 .quick-guide strong { font-size: 12px; color: #b1f9e4 }
 .quick-guide b { color: #ffecaa }
 .mission-card .primary { min-width: 148px }
 .mission-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; padding: 1px 2px 3px }
 .mission-actions:has(#start-button:not([hidden])) #start-button { flex: 1 0 100% }
+.mission-actions:has(#resume-button:not([hidden])) :is(#start-button, #resume-button) { flex: 1 1 0; min-width: 0; padding-inline: 7px; gap: 5px }
 .mission-card .coach-prompt { padding: 8px; border-block: 1px solid #426a7b; color: #d9eeed; font-weight: 620 }
 .sector-results { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; margin: 10px auto 12px; padding: 0; list-style: none; max-width: 330px }
 .sector-results li { display: flex; align-items: center; justify-content: space-between; gap: 5px; padding: 7px; border: 1px solid #426278; border-radius: 4px; background: #1b354b; color: #d9eaf5; font-size: 12px; font-weight: 650 }
@@ -339,6 +345,8 @@ progress::-moz-progress-bar { background: #8ce7ce }
   border-radius: 10px;
   box-shadow: 0 12px 50px #081522aa;
 }
+.quiz[open] { display: flex; flex-direction: column; overflow: hidden }
+.quiz-content { min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scroll-padding: 6px; margin: 0 -5px; padding: 0 5px 5px }
 .dialog::backdrop { background: #0a1729cf }
 .dialog h2 { margin: 0 0 9px; font-size: clamp(21px, 5vw, 29px); font-weight: 800; line-height: 1.13; letter-spacing: -.037em }
 .quiz h2 { margin-top: 7px }
@@ -346,22 +354,46 @@ progress::-moz-progress-bar { background: #8ce7ce }
 .dialog ol li + li { margin-top: 8px }
 .dialog p:not(.eyebrow) { color: #d5e9f4; font-size: 14px; line-height: 1.5; overflow-wrap: anywhere }
 .quiz-top, .report-heading { display: flex; align-items: center; gap: 10px; justify-content: space-between; margin-bottom: 10px }
-.quiz-top { position: sticky; top: -1px; z-index: 1; padding-bottom: 6px; background: #142943 }
+.quiz-top { flex: none; padding: 0 0 8px; margin-bottom: 3px; border-bottom: 1px solid #45667f; background: #142943 }
 .quiz-meta { display: grid; gap: 6px; min-width: 0 }
 .quiz-top .eyebrow { font-size: 11px; line-height: 1.4; overflow-wrap: anywhere }
 #quiz-clock { font-size: 14px }
-.quiz-top .teacher-button { flex: none; font-size: 12px }
+.quiz-teacher-actions { display: flex; flex: none; justify-content: flex-end; gap: 5px }
+.quiz-teacher-actions button { flex: none; font-size: 12px }
 .dialog .quiz-time-note { margin: 7px 0; border-left: 3px solid #ffda81; padding: 7px 9px; background: #49372e; color: #ffe7ac }
 .dialog .equation {
   margin: 14px 0 3px;
   color: #effff9 !important;
-  font-size: clamp(32px, 8vw, 48px) !important;
+  font-size: clamp(30px, 7.7vw, 46px) !important;
   font-weight: 800;
   letter-spacing: -.045em;
   line-height: 1.1 !important;
   text-wrap: balance;
+  white-space: pre-line;
+  font-variant-numeric: tabular-nums;
 }
-.dialog .reported-answer { margin: 8px 0 0; color: #ffdd98; font-weight: 730 }
+.dialog .reported-answer {
+  margin: 8px 0 0;
+  padding: 8px 10px;
+  border-left: 3px solid #e0a65d;
+  border-radius: 3px;
+  background: #392e3e;
+  color: #ffdd98;
+  font-weight: 680;
+  line-height: 1.6;
+  white-space: pre-line;
+}
+.venn-diagram { margin: 12px auto 0; width: min(100%, 352px) }
+.venn-diagram svg { display: block; width: 100%; height: auto }
+.venn-canvas { fill: #0d1e35; stroke: #597a92; stroke-width: 1.5 }
+.venn-three { fill: #203c4b; stroke: #9ae5cf; stroke-width: 1.5 }
+.venn-six { fill: #285b78; stroke: #9bd9ff; stroke-width: 2 }
+.venn-nine { fill: #476858; stroke: #bee4a1; stroke-width: 2; fill-opacity: .88 }
+.venn-cross { fill: #335f61; stroke: #baf0e3; stroke-width: 1.2 }
+.venn-diagram text { fill: #f2fbff; font: 750 15.5px var(--body) }
+.venn-diagram .venn-caption { font-size: 13px; font-weight: 680 }
+.venn-diagram .venn-intersection { fill: #f6ffd2; font-size: 14.5px }
+.venn-diagram figcaption { margin-top: 5px; color: #c5dbe8; text-align: center; font-size: 11px; font-weight: 620 }
 .dialog-separator { color: #7daac0 }
 .hint-area { display: flex; align-items: flex-start; gap: 8px; margin-top: 13px }
 .hint-area:has(#hint-button[hidden]):has(#quiz-hint[hidden]), .quiz-actions:has(#retry-question[hidden]):has(#continue-button[hidden]) { display: none }
@@ -379,9 +411,18 @@ progress::-moz-progress-bar { background: #8ce7ce }
   border-radius: 6px;
   background: #1d3b54;
   color: #eafff9;
-  font-size: clamp(17px, 4.3vw, 23px);
+  font-size: clamp(16px, 4.1vw, 22px);
   font-weight: 800;
   overflow-wrap: anywhere;
+}
+.option kbd { align-self: start }
+.option span {
+  min-width: 0;
+  max-width: 100%;
+  line-height: 1.3;
+  white-space: pre-line;
+  text-wrap: balance;
+  font-variant-numeric: tabular-nums;
 }
 .option:hover:not(:disabled) { background: #315671 }
 .option[data-result="right"] { border-color: #abf3ce; background: #21524f }
@@ -389,11 +430,47 @@ progress::-moz-progress-bar { background: #8ce7ce }
 .option[data-result="right"] kbd::after { content: "✓"; margin-left: 3px }
 .option[data-result="wrong"] kbd::after { content: "×"; margin-left: 3px }
 .option[data-result] kbd { display: inline-flex }
-.quiz-input-row, .reason-row { margin-top: 15px }
-.number-controls { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: stretch; gap: 8px }
-#numeric-answer { min-height: 50px; font-size: 23px; font-weight: 750; font-variant-numeric: tabular-nums }
+.quiz-input-row { display: grid; gap: 12px; margin-top: 15px }
+.typed-fields { min-width: 0; min-inline-size: 0; padding: 0; margin: 0; border: 0 }
+.typed-fields legend { padding: 0; margin-bottom: 7px; color: #eaf9fa; font-size: 14px; font-weight: 800 }
+.typed-fields input[type="text"] { min-height: 50px; font-size: 21px; font-weight: 750; font-variant-numeric: tabular-nums }
+.typed-fields input:disabled, #answer-reason:disabled { color: #dce6e9; border-color: #5d7488; background: #183047; opacity: 1 }
+.remainder-controls, .mixed-controls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px }
+.mixed-controls { align-items: center }
+.fraction-controls { display: grid; gap: 7px }
+.fraction-controls > div:last-child { border-top: 2px solid #a4f3dd; padding-top: 7px }
+.mixed-controls input { text-align: center }
+#set-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(74px, 100%), 1fr));
+  gap: 7px;
+}
+.quiz #set-options label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 0;
+  min-height: 44px;
+  margin: 0;
+  padding: 5px 6px;
+  border: 1px solid #6d9db0;
+  border-radius: 5px;
+  background: #1d3b54;
+  color: #eafff9;
+  font-size: 16px;
+  line-height: 1.2;
+  cursor: pointer;
+}
+#set-options label:has(input:checked) { background: #1d4b4f; border-color: #a4f3dd }
+#set-options label:has(input:disabled) { cursor: default }
+#set-options label:has(#set-none) { grid-column: 1 / -1 }
+#set-options label span { min-width: 0; overflow-wrap: anywhere; text-align: center; font-variant-numeric: tabular-nums }
+#set-options input[type="checkbox"] { flex: none; width: 20px; height: 20px; margin: 0; accent-color: #a4f3dd }
+.reason-row { min-width: 0 }
 #answer-reason { min-height: 68px; resize: vertical; line-height: 1.5; font-size: 16px }
-.dialog .quiz-error { margin: 8px 0 0; color: #ffd1aa; font-weight: 740 }
+.dialog .quiz-error { margin: 0; color: #ffd1aa; font-weight: 740 }
+#submit-number { width: 100% }
 .quiz-feedback { margin-top: 11px; padding: 10px 12px; border-left: 3px solid #ffd299; background: #2c3348; font-size: 15px }
 .quiz-feedback[data-correct="true"] { border-color: #9be8ce; background: #1b3a49 }
 .quiz-feedback p { margin: 3px 0 0 }
@@ -441,7 +518,8 @@ progress::-moz-progress-bar { background: #8ce7ce }
   .intro .eyebrow { font-size: 10px }
   h1 { margin: 2px 0 4px; font-size: clamp(27px, 7vw, 36px) }
   h1 span { display: inline }
-  .intro .subtitle, .field-notes { display: none }
+  .field-notes { display: none }
+  .lesson-heading { margin: 5px 0 0; font-size: 12px }
   .route-list { display: none }
   .layout:has(#setup-options[hidden]) .route-list { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin: 4px 0 0 }
   .layout:has(#setup-options[hidden]) .route-list li { justify-content: center; min-height: 30px; padding: 3px }
@@ -455,10 +533,18 @@ progress::-moz-progress-bar { background: #8ce7ce }
   .deck .mini-stats { display: flex; flex-wrap: wrap; gap: 4px 9px; font-size: 11px }
   .deck-actions { gap: 4px; max-width: 65% }
   .deck button { padding-inline: 8px }
+  .quiz-top:has(#quiz-switch:not([hidden])) { flex-wrap: wrap; align-items: flex-start; gap: 5px }
+  .quiz-top:has(#quiz-switch:not([hidden])) .quiz-meta { flex: 1 1 100%; grid-template-columns: minmax(0,1fr) auto; align-items: center }
+  .quiz-top:has(#quiz-switch:not([hidden])) .quiz-teacher-actions { width: 100% }
+  .quiz-top:has(#quiz-switch:not([hidden])) .quiz-teacher-actions button { flex: 1 }
   .mission-card { padding: 12px; gap: 8px }
   .mission-card h2 { margin: 5px 0 }
   .mission-card p:not(.eyebrow) { margin: 6px auto 8px }
-  .setup-options { margin-top: 9px; gap: 6px }
+  .setup-options { margin-top: 8px; gap: 6px }
+  .setup-options select { font-size: 13px }
+  .quick-guide { padding-block: 6px }
+  .stage-overlay:has(#setup-options:not([hidden])) { position: fixed; inset: 60px 5px 5px; z-index: 3; padding: 5px; background: #08182caa }
+  .stage-overlay:has(#setup-options:not([hidden])) .mission-card { max-width: 390px }
   .status-panel { display: grid; grid-template-columns: 1fr 1fr }
   .status-header, .pickup-note, .class-clock { grid-column: 1 / -1 }
   .status-header { padding: 8px 10px 7px }
@@ -479,7 +565,7 @@ progress::-moz-progress-bar { background: #8ce7ce }
   .mission-card h2 { font-size: 24px }
   .mission-card .eyebrow { font-size: 10px }
   .mission-card p:not(.eyebrow) { font-size: 12px }
-  .setup-options select { font-size: 12px; padding-inline: 6px }
+  .setup-options select { padding-inline: 6px }
   .setup-options label { font-size: 11px; margin-bottom: 3px }
   .quick-guide { font-size: 11px; gap: 2px; padding: 6px 8px }
   .quick-guide strong { font-size: 11px }
@@ -487,13 +573,23 @@ progress::-moz-progress-bar { background: #8ce7ce }
   .deck strong { font-size: 16px }
   .deck button { padding-inline: 6px; font-size: 11px }
   .quiz-top .teacher-button { padding-inline: 6px; font-size: 11px }
+  .quiz-teacher-actions button { padding-inline: 6px; font-size: 11px }
+  .options { grid-template-columns: minmax(0, 1fr); gap: 7px }
+  .option { grid-template-columns: 28px minmax(0, 1fr); min-height: 48px; font-size: 17px; gap: 8px; padding: 7px 9px }
+  .option span { text-align: center }
+  .remainder-controls, .mixed-controls { gap: 8px }
+  .typed-fields input[type="text"] { font-size: 19px }
   .hint-area { flex-wrap: wrap }
   .dialog .quiz-hint { flex-basis: 100% }
   .report-topics { grid-template-columns: 1fr }
 }
-@media (orientation: portrait) and (max-width: 610px) and (max-height: 650px) {
-  .stage-overlay:has(#setup-options:not([hidden])) { position: fixed; inset: 60px 5px 5px; z-index: 3; padding: 5px; background: #08182caa }
-  .stage-overlay:has(#setup-options:not([hidden])) .mission-card { max-width: 390px }
+@media (orientation: portrait) and (min-width: 380px) and (max-width: 610px) and (min-height: 690px) {
+  .stage-overlay:has(#setup-options:not([hidden])):not(:has(#resume-button:not([hidden]))) { position: absolute; inset: 0; padding: clamp(7px, 3%, 15px) clamp(9px, 4%, 23px); background: linear-gradient(180deg, #09172a16, #0a20382f 28%, #09172a7f 65%, #09172a12) }
+}
+@media (min-width: 611px) and (min-height: 561px) and (max-height: 720px) {
+  .stage-overlay:has(#setup-options:not([hidden])) { position: fixed; inset: 68px 6px 6px; z-index: 3; padding: 6px; background: #08182caa }
+  .stage-overlay:has(#setup-options:not([hidden])) .mission-card { max-width: 520px; padding: 14px }
+  .stage-overlay:has(#setup-options:not([hidden])) .setup-options { grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 8px }
 }
 
 @media (orientation: landscape) and (max-height: 560px) {
@@ -506,7 +602,8 @@ progress::-moz-progress-bar { background: #8ce7ce }
   .intro { grid-column: 1; grid-row: 1; padding: 0 }
   .intro h1 { margin-top: 3px; font-size: clamp(24px, 4.3vw, 37px) }
   .intro h1 span { display: inline }
-  .intro .subtitle, .field-notes, .route-list { display: none }
+  .field-notes, .route-list { display: none }
+  .lesson-heading { margin-top: 5px; font-size: 12px }
   .practice-link { margin-top: 1px; font-size: 11px }
   .arcade { display: grid; grid-template-columns: minmax(0, var(--landscape-stage)) minmax(0, 1fr); grid-template-rows: auto 1fr; grid-column: 2; grid-row: 1 / 4; gap: 4px; padding: 3px }
   .layout:has(#setup-options[hidden]) .arcade { order: 0; width: auto; align-self: start }
@@ -528,17 +625,21 @@ progress::-moz-progress-bar { background: #8ce7ce }
   .status-panel .pickup-note { display: none }
   .status-panel .streak-track i { min-height: 15px }
   .stage-overlay { position: fixed; inset: 58px 5px 5px; z-index: 3; padding: 5px; background: #08182caa }
-  .stage-overlay:has(#setup-options:not([hidden])) .mission-card { max-width: 690px }
+  .stage-overlay:has(#setup-options:not([hidden])) .mission-card { max-width: 690px; padding: 10px }
   .stage-overlay:has(#setup-options:not([hidden])) .mission-card h2 { font-size: 26px; margin-block: 5px }
-  .stage-overlay:has(#setup-options:not([hidden])) .setup-options { grid-template-columns: 1.5fr 1fr 1fr; gap: 7px; margin-top: 8px }
-  .stage-overlay:has(#setup-options:not([hidden])) .setup-mode { grid-column: auto }
+  .stage-overlay:has(#setup-options:not([hidden])) .setup-options { grid-template-columns: minmax(0,1.55fr) minmax(0,1.05fr) minmax(0,.85fr) minmax(0,.85fr); gap: 7px; margin-top: 8px }
+  .stage-overlay:has(#setup-options:not([hidden])) .setup-lesson, .stage-overlay:has(#setup-options:not([hidden])) .setup-mode { grid-column: auto }
   .stage-overlay:has(#setup-options:not([hidden])) .quick-guide { display: flex; align-items: center; gap: 10px; padding-block: 7px }
-  .stage-overlay:has(#setup-options:not([hidden])) .quick-guide strong { flex: 0 0 100px }
+  .stage-overlay:has(#setup-options:not([hidden])) .quick-guide strong { flex: 0 0 auto; white-space: nowrap }
   .mission-card { padding: 9px; gap: 7px }
   .stage-overlay:not(:has(#setup-options:not([hidden]))) .mission-card { padding: 12px; max-width: 420px }
   .stage-overlay:not(:has(#setup-options:not([hidden]))) .mission-card h2 { font-size: 25px }
   .stage-overlay:not(:has(#setup-options:not([hidden]))) .mission-card .primary { min-width: 0 }
   .stage-overlay:not(:has(#setup-options:not([hidden]))) .sector-results { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+  .quiz-top:has(#quiz-switch:not([hidden])) { flex-wrap: nowrap; align-items: center }
+  .quiz-top:has(#quiz-switch:not([hidden])) .quiz-meta { flex: 1 1 auto; grid-template-columns: 1fr }
+  .quiz-top:has(#quiz-switch:not([hidden])) .quiz-teacher-actions { width: auto }
+  .quiz-top:has(#quiz-switch:not([hidden])) .quiz-teacher-actions button { flex: none }
   .stage-note { font-size: 11px; padding: 5px }
 }
 @media (orientation: landscape) and (max-height: 560px) and (max-width: 580px) {
@@ -548,16 +649,18 @@ progress::-moz-progress-bar { background: #8ce7ce }
   .layout { display: flex; flex-direction: column; align-items: center }
   .arcade, .layout:has(#setup-options[hidden]) .arcade { order: -1; width: min(100%, calc(var(--landscape-stage) + 154px)); align-self: center }
   .intro, .status-panel { width: min(100%, 420px) }
+  .stage-overlay:has(#setup-options:not([hidden])) .setup-options { grid-template-columns: minmax(0,1.45fr) minmax(0,1.1fr) minmax(0,.95fr) minmax(0,.9fr) }
 }
 @media (orientation: landscape) and (max-height: 350px) {
-  .stage-overlay { inset: 55px 4px 3px; padding: 3px }
+  .stage-overlay, .stage-overlay:has(#setup-options:not([hidden])) { inset: 55px 4px 3px; padding: 3px }
   .stage-overlay:has(#setup-options:not([hidden])) .mission-card h2 { font-size: 23px; margin-block: 4px }
   .stage-overlay:has(#setup-options:not([hidden])) .mission-card p:not(.eyebrow) { margin: 4px auto 6px; font-size: 12px; max-width: 70ch }
   .stage-overlay:has(#setup-options:not([hidden])) .quick-guide { font-size: 11px; padding-block: 4px }
-  .stage-overlay:has(#setup-options:not([hidden])) .quick-guide strong { flex-basis: auto; white-space: nowrap; font-size: 11px }
+  .stage-overlay:has(#setup-options:not([hidden])) .quick-guide strong { flex-basis: 0; white-space: nowrap; font-size: 11px }
   .stage-overlay:has(#setup-options:not([hidden])) .setup-options label { font-size: 11px; margin-bottom: 3px }
   .stage-overlay:has(#setup-options:not([hidden])) .setup-options { gap: 4px; margin-top: 5px }
   .stage-overlay:has(#setup-options:not([hidden])) .mission-card { padding: 6px; gap: 3px }
+  .stage-overlay:has(#setup-options:not([hidden])) .setup-options select { font-size: 12px; padding-inline: 5px }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition: none !important }

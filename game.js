@@ -16,12 +16,14 @@ const launch = $("start-button");
 const fullscreen = $("fullscreen-button");
 const directions = new Set(["arrowleft", "arrowright", "arrowup", "arrowdown", "a", "d", "w", "s"]);
 const fixedStep = 1 / 90;
+const typedInputs = ["numeric-answer", "quotient-answer", "remainder-answer", "whole-answer", "numerator-answer", "denominator-answer"];
+$("lesson-select").value = String(selectedLesson());
 
 let study = null;
 let studyStage = "";
 let current = null;
 let postReview = false;
-let saved = loadSession();
+let saved = loadSession(selectedLesson());
 let touch = null;
 let autoFire = true;
 let lastFrame = 0;
@@ -66,7 +68,16 @@ function readSettings() {
     difficulty: $("difficulty-select").value,
     mode: $("mode-select").value,
     stage: $("math-stage-select").value,
+    lesson: lessonNumber($("lesson-select").value),
     seed: crypto.getRandomValues(new Uint32Array(1))[0],
+  };
+}
+
+function selectedSetup() {
+  return {
+    difficulty: $("difficulty-select").value,
+    mode: $("mode-select").value,
+    lesson: lessonNumber($("lesson-select").value),
   };
 }
 
@@ -94,7 +105,8 @@ function saveRun(claim = false) {
 }
 
 function startRun() {
-  saved = loadSession();
+  const settings = readSettings();
+  saved = loadSession(settings.lesson);
   if (saved && saved.studyStage !== "complete" && !window.confirm("Bắt đầu phiên mới và thay phiên cũ trên thiết bị này?")) {
     refreshOverlay();
     return;
@@ -102,7 +114,8 @@ function startRun() {
   clearInput();
   accumulated = 0;
   lastFrame = 0;
-  study = new StudySession(readSettings());
+  study = new StudySession(settings);
+  rememberLesson(settings.lesson);
   studyStage = "";
   current = null;
   postReview = false;
@@ -123,7 +136,7 @@ function startRun() {
 }
 
 function resumeRun() {
-  saved = loadSession();
+  saved = loadSession($("lesson-select").value);
   if (!saved) return;
   const snapshot = saved;
   try {
@@ -132,6 +145,7 @@ function resumeRun() {
     flight.reset();
     flight.configure(study.settings);
     Object.assign(flight, snapshot.flight);
+    flight.lesson = study.settings.lesson;
     flight.events = [];
     studyStage = snapshot.studyStage || "";
     current = snapshot.current || null;
@@ -141,6 +155,8 @@ function resumeRun() {
     $("difficulty-select").value = study.settings.difficulty;
     $("mode-select").value = study.settings.mode;
     $("math-stage-select").value = study.settings.stage;
+    $("lesson-select").value = String(study.settings.lesson);
+    rememberLesson(study.settings.lesson);
     lastShot = flight.shotSequence || 0;
     lastClock = -1;
     lastFrame = 0;
@@ -158,26 +174,34 @@ function resumeRun() {
     studyStage = "";
     current = null;
     flight.reset();
+    flight.configure(selectedSetup());
     refresh();
     note("Không đọc được phiên đã lưu. Em có thể bắt đầu phiên mới.", 5000, 2);
   }
 }
 
 function returnToSetup() {
-  if (quiz.open) quiz.close();
-  if (report.open) report.close();
   clearInput();
   if (study) {
+    if (!studyStage && flight.phase === "flight") flight.pause();
     saveRun();
-    saved = loadSession();
+    if (!storageAvailable && !window.confirm("Không lưu được phiên này. Em vẫn muốn về màn chọn buổi?")) {
+      lastFrame = 0;
+      refresh();
+      return;
+    }
+    $("lesson-select").value = String(study.settings.lesson);
+    saved = loadSession(study.settings.lesson);
   }
+  if (quiz.open) quiz.close();
+  if (report.open) report.close();
   study = null;
   current = null;
   studyStage = "";
   postReview = false;
   sessionWriter = null;
   flight.reset();
-  flight.configure({ difficulty: $("difficulty-select").value, mode: $("mode-select").value });
+  flight.configure(selectedSetup());
   lastClock = -1;
   displayedStats = "";
   refresh();
@@ -205,6 +229,7 @@ function refreshOverlay() {
   pauseButton.firstElementChild.textContent = paused ? "▶" : "Ⅱ";
   $("finish-button").hidden = !study;
   $("quiz-finish").hidden = !study;
+  $("quiz-switch").hidden = !study || !current;
   $("skip-training").hidden = !flying || !training;
   $("study-active").hidden = !flying || training || Boolean(flight.boss) || flight.sectorAnswers >= flight.questionCount;
   $("assist-active").hidden = !flying || !flight.boss || Boolean(flight.boss?.assisted);
@@ -217,9 +242,10 @@ function refreshOverlay() {
   $("bonus-button").hidden = true;
   $("sector-results").hidden = true;
 
-  const progress = `Chặng ${flight.sectorIndex + 1} / ${lessonRoute.length}`;
+  const lesson = unitLesson(flight.lesson);
+  const progress = `Chặng ${flight.sectorIndex + 1} / ${flight.route.length}`;
   const count = flight.questionCount;
-  const next = lessonRoute[flight.sectorIndex + 1];
+  const next = flight.route[flight.sectorIndex + 1];
   let screen;
   if (studyStage === "complete") {
     screen = ["Phiên ôn kết thúc", "Kết quả của em", summaryText(), "Xem báo cáo"];
@@ -237,10 +263,12 @@ function refreshOverlay() {
     $("begin-exit").hidden = action.kind === "exit";
     $("bonus-button").hidden = !study.nextBonus() || action.kind !== "exit" || study.elapsed >= REVIEW_SECONDS;
     labelButton($("bonus-button"), `Ôn thêm ${study.bonus.flat().length - study.bonusRecords.length} câu`);
+    $("restart-button").hidden = false;
+    labelButton($("restart-button"), "Lưu & đổi buổi");
   } else if (!studyStage) {
     const counts = `${flight.sectorCorrect}/${count} câu đúng`;
     const screens = {
-      ready: ["Estimate & Match · Phiên ôn", "Bảo vệ quần đảo",
+      ready: [`Buổi ${flight.lesson} · ${lesson.gameTitle}`, "Bảo vệ quần đảo",
         $("mode-select").value === "classroom"
           ? "Bốn chặng bay, 18 câu ôn và ba câu tự làm trong 30 phút."
           : "Bốn chặng bay, đủ 24 câu ôn và ba câu tự làm.", saved ? "Bắt đầu phiên mới" : "Bắt đầu tập lái"],
@@ -266,6 +294,10 @@ function refreshOverlay() {
       ],
     };
     screen = screens[phase];
+    if (study && ["paused", "lost", "briefing", "sector-clear"].includes(phase)) {
+      $("restart-button").hidden = false;
+      labelButton($("restart-button"), "Lưu & đổi buổi");
+    }
     if (study && (paused || phase === "lost") && !training) {
       if (!flight.boss) {
         $("study-button").hidden = false;
@@ -291,7 +323,7 @@ function refreshOverlay() {
   $("coach-prompt").hidden = !screen[4];
   $("coach-prompt").textContent = screen[4] || "";
   if (studyStage === "wrapup") labelButton($("begin-exit"), "Bài cá nhân");
-  if (saved) labelButton($("resume-button"), saved.studyStage === "complete" ? "Xem kết quả đã lưu" : "Tiếp tục phiên đã lưu");
+  if (saved) labelButton($("resume-button"), saved.studyStage === "complete" ? "Xem kết quả đã lưu" : "Tiếp tục buổi đã lưu");
 }
 
 function refreshStats() {
@@ -300,7 +332,7 @@ function refreshStats() {
   const correct = study ? study.campaignRecords.filter(record => record.correct).length : 0;
   const total = study ? study.campaignTotal : flight.totalQuestions;
   const answered = study ? study.campaignRecords.length : 0;
-  const snapshot = [lives, lines, sectorCorrect, streak, wave, sectorIndex,
+  const snapshot = [flight.lesson, lives, lines, sectorCorrect, streak, wave, sectorIndex,
     Boolean(boss), history.length, flight.training, count, correct, total, answered, flight.qualifyAt].join("|");
   if (snapshot !== displayedStats) {
     displayedStats = snapshot;
@@ -324,6 +356,7 @@ function refreshStats() {
     $("campaign-score").textContent = `${correct}/${total} đúng · ${answered} đã làm · ${history.length}/4 boss`;
     for (const [index, step] of routeSteps.entries()) {
       step.dataset.cleared = String(index < history.length);
+      step.querySelector(".route-name").textContent = flight.route[index].name;
       if (index === sectorIndex) step.setAttribute("aria-current", "step");
       else step.removeAttribute("aria-current");
     }
@@ -344,8 +377,14 @@ function refreshStats() {
 function updateClock() {
   const mode = study?.settings.mode || $("mode-select").value;
   const selectedStage = study?.settings.stage || $("math-stage-select").value;
-  const courseLabel = selectedStage === "stage5" ? "Stage 5 / Nền tảng" : "Stage 6 / Unit 10.1";
+  const lessonId = study?.settings.lesson || lessonNumber($("lesson-select").value);
+  const lesson = unitLesson(lessonId);
+  const unit = lessonId === 6 ? "10" : lesson.unit;
+  const courseLabel = selectedStage === "stage5" ? `Stage 5 · Hỗ trợ / Unit ${unit}` : `Stage 6 / Unit ${unit}`;
   if ($("stage-heading").textContent !== courseLabel) $("stage-heading").textContent = courseLabel;
+  const lessonLabel = lessonSummary(lessonId);
+  if ($("lesson-heading").textContent !== lessonLabel) $("lesson-heading").textContent = lessonLabel;
+  $("practice-link").hidden = lessonId !== 1;
   const modeLabel = mode === "classroom" ? "4 chặng bay · Lớp 1:1" : "4 chặng bay · 24 câu";
   if ($("campaign-length").textContent !== modeLabel) $("campaign-length").textContent = modeLabel;
   const elapsed = study?.elapsed || 0;
@@ -396,16 +435,53 @@ function showCampaignQuestion() {
 
 function openQuestion(context) {
   clearInput();
-  current = { ...context, hintUsed: false, submitted: false, inputValue: "", reason: "" };
+  current = { ...context, hintUsed: false, submitted: false, inputValue: "", draft: {}, reason: "" };
   renderQuestion(false);
   refresh();
   saveRun();
 }
 
+function answerKind(question) {
+  return question.answerKind || "number";
+}
+
+function renderSetOptions(question) {
+  const container = $("set-options");
+  const values = (question.allowedValues || []).map(String);
+  if (question.allowNone !== false) values.push("none");
+  container.replaceChildren(...values.map(value => {
+    const label = document.createElement("label");
+    label.className = "set-choice";
+    const box = document.createElement("input");
+    box.type = "checkbox";
+    box.value = value;
+    box.setAttribute("data-set-value", "");
+    if (value === "none") box.id = "set-none";
+    box.checked = (current.draft?.set || []).includes(value);
+    const text = document.createElement("span");
+    text.textContent = value === "none" ? "Không có" : formatNumber(Number(value));
+    label.append(box, text);
+    return label;
+  }));
+}
+
+function setAnswerControlsDisabled(disabled) {
+  for (const id of typedInputs) $(id).disabled = disabled;
+  $("set-options").querySelectorAll("input").forEach(input => { input.disabled = disabled; });
+  $("answer-reason").disabled = disabled;
+  $("submit-number").disabled = disabled;
+}
+
+function focusTypedAnswer(kind) {
+  if (kind === "set") $("set-options").querySelector("input")?.focus();
+  else $({ number: "numeric-answer", remainder: "quotient-answer", mixed: "whole-answer" }[kind]).focus();
+}
+
 function renderQuestion(restoring) {
   const { question, kind, source, sector } = current;
-  const numeric = kind === "exit" || kind === "correction";
-  $("quiz-source").textContent = source;
+  const typed = kind === "exit" || kind === "correction";
+  const form = answerKind(question);
+  $("quiz-source").textContent = `Buổi ${study.settings.lesson} · ${source}`;
   $("quiz-count").textContent = kind === "exit"
     ? `Câu ${study.exit.findIndex(item => item.id === question.id) + 1} / 3`
     : kind === "correction" ? "Thử lại"
@@ -413,22 +489,30 @@ function renderQuestion(restoring) {
         : `Chặng ${sector + 1} · Câu ${study.campaign[sector].findIndex(item => item.id === question.id) + 1} / ${study.campaign[sector].length}`;
   $("quiz-title").textContent = question.title;
   $("quiz-title").setAttribute("aria-label", question.englishTitle ? `${question.title} · ${question.englishTitle}` : question.title);
-  $("quiz-instruction").textContent = question.instruction;
+  $("quiz-instruction").textContent = question.instruction + (typed && question.venn
+    ? " Đánh dấu tất cả các số mà số đã cho chia hết, kể cả 3 nếu thuộc vòng 6 hoặc 9. Nếu nằm ngoài vùng 3, hãy chọn Không có." : "");
   $("equation").textContent = question.equation;
   $("reported-answer").textContent = question.mistaken || "";
   $("reported-answer").hidden = !question.mistaken;
-  $("options").hidden = numeric;
-  $("quiz-input-row").hidden = !numeric;
-  $("reason-row").hidden = !numeric;
+  $("venn-diagram").hidden = !question.venn;
+  $("options").hidden = typed;
+  $("quiz-input-row").hidden = !typed;
+  $("numeric-input-row").hidden = form !== "number";
+  $("remainder-input-row").hidden = form !== "remainder";
+  $("mixed-input-row").hidden = form !== "mixed";
+  $("set-answer-row").hidden = form !== "set";
+  $("reason-row").hidden = !typed;
   $("answer-reason").value = current.reason || "";
   $("answer-reason").required = kind === "exit";
   $("answer-reason").placeholder = question.reasonPrompt || "Em tính như thế nào?";
-  $("numeric-answer").value = current.inputValue || "";
-  $("numeric-answer").disabled = false;
-  $("answer-reason").disabled = false;
-  $("submit-number").disabled = false;
+  for (const id of typedInputs) {
+    $(id).value = current.draft?.[id] ?? (id === "numeric-answer" ? current.inputValue || "" : "");
+  }
+  if (form === "set" && typed) renderSetOptions(question);
+  else $("set-options").replaceChildren();
+  setAnswerControlsDisabled(false);
   options.forEach((button, index) => {
-    button.lastElementChild.textContent = numeric ? "" : formatNumber(question.options[index]);
+    button.lastElementChild.textContent = typed ? "" : formatAnswer(question.options[index], question);
     button.disabled = false;
     delete button.dataset.result;
   });
@@ -441,10 +525,12 @@ function renderQuestion(restoring) {
   $("quiz-feedback").hidden = true;
   $("continue-button").hidden = true;
   $("retry-question").hidden = true;
+  $("submit-number").hidden = false;
   if (!quiz.open) quiz.showModal();
+  $("quiz-content").scrollTop = 0;
   if (current.submitted) showFeedback();
-  else if (!restoring || !numeric) $("quiz-title").focus();
-  else $("numeric-answer").focus();
+  else if (!restoring || !typed) $("quiz-title").focus();
+  else focusTypedAnswer(form);
 }
 
 function submitAnswer(answer, reason = "") {
@@ -467,13 +553,29 @@ function submitAnswer(answer, reason = "") {
 
 function submitNumber() {
   if (!current || current.submitted || !["exit", "correction"].includes(current.kind)) return;
-  const value = $("numeric-answer").value;
-  current.inputValue = value;
-  const answer = numericAnswer(value);
+  const form = answerKind(current.question);
+  let answer;
+  let error;
+  if (form === "remainder") {
+    answer = remainderAnswer($("quotient-answer").value, $("remainder-answer").value);
+    error = "Nhập thương và số dư bằng số nguyên không âm. Nếu chia hết, nhập số dư 0.";
+  } else if (form === "mixed") {
+    answer = mixedAnswer($("whole-answer").value, $("numerator-answer").value, $("denominator-answer").value);
+    error = "Nhập phần nguyên, tử số và mẫu số. Mẫu số phải lớn hơn 0 và lớn hơn tử số.";
+  } else if (form === "set") {
+    const chosen = [...$("set-options").querySelectorAll("input:checked")].map(input => input.value);
+    answer = setAnswer(chosen, current.question);
+    error = "Chọn các đáp án đúng trước khi gửi.";
+  } else {
+    current.inputValue = $("numeric-answer").value;
+    answer = numericAnswer(current.inputValue);
+    error = "Nhập một số nguyên, ví dụ 1200 hoặc 1,200.";
+  }
   if (answer === null || answer === undefined) {
-    $("quiz-error").textContent = "Nhập một số nguyên, ví dụ 1200 hoặc 1,200.";
+    $("quiz-error").textContent = error;
     $("quiz-error").hidden = false;
-    $("numeric-answer").focus();
+    focusTypedAnswer(form);
+    $("quiz-error").scrollIntoView({ block: "nearest" });
     return;
   }
   const reason = $("answer-reason").value.trim().slice(0, 300);
@@ -481,6 +583,7 @@ function submitNumber() {
     $("quiz-error").textContent = "Hãy ghi một bước tính hoặc giải thích ngắn của em.";
     $("quiz-error").hidden = false;
     $("answer-reason").focus();
+    $("quiz-error").scrollIntoView({ block: "nearest" });
     return;
   }
   submitAnswer(answer, reason);
@@ -497,9 +600,8 @@ function showFeedback() {
   });
   $("hint-button").hidden = true;
   $("quiz-error").hidden = true;
-  $("numeric-answer").disabled = true;
-  $("answer-reason").disabled = true;
-  $("submit-number").disabled = true;
+  setAnswerControlsDisabled(true);
+  $("submit-number").hidden = true;
   const feedback = $("quiz-feedback");
   feedback.dataset.correct = exit ? "pending" : String(result.correct);
   const bonus = [];
@@ -854,25 +956,24 @@ function reportLine(name, value) {
   return item;
 }
 
-function responseText(answer) {
-  return Number.isFinite(answer) ? formatNumber(answer) : "Chưa làm";
-}
-
 function reportItem(question, label) {
   const record = study.records[question.id];
   const item = document.createElement("article");
   const title = document.createElement("strong");
   const result = document.createElement("p");
-  title.textContent = `${label} · ${topicLabels[question.type]} · ${question.equation}`;
+  title.textContent = `${label} · ${topicLabel(question)} · ${question.equation}`;
   const status = !record ? "Chưa làm" : record.correct ? "Đúng" : "Sai";
   item.dataset.result = !record ? "missing" : record.correct ? "right" : "wrong";
   result.textContent = record
-    ? `${status} · Em trả lời ${responseText(record.answer)} · Đáp án ${responseText(question.answer)}${record.hintUsed ? " · Đã xem gợi ý" : ""}`
+    ? `${status} · Em trả lời ${formatAnswer(record.answer, question)} · Đáp án ${formatAnswer(question.answer, question)}${record.hintUsed ? " · Đã xem gợi ý" : ""}`
     : "Chưa làm";
-  item.append(title, result);
+  const instruction = document.createElement("p");
+  instruction.textContent = question.instruction;
+  item.append(title, instruction, result);
   if (question.mistaken) {
     const prompt = document.createElement("p");
     prompt.textContent = question.mistaken;
+    prompt.style.whiteSpace = "pre-line";
     item.append(prompt);
   }
   if (record && (record.reason || !record.correct || record.kind === "exit")) {
@@ -884,8 +985,16 @@ function reportItem(question, label) {
   }
   if (record?.correction) {
     const correction = document.createElement("p");
-    correction.textContent = `Câu tương tự ${record.correction.equation}${record.correction.mistaken ? " · " + record.correction.mistaken : ""} · ${record.correction.correct ? "Đã sửa đúng" : "Cần ôn thêm"} · ${responseText(record.correction.answer)} (đáp án ${responseText(record.correction.expected)})${record.correction.hintUsed ? " · Đã xem gợi ý" : ""}`;
+    const correctionAnswer = record.correction.answerText ?? formatAnswer(record.correction.answer, question);
+    const correctionExpected = record.correction.expectedText ?? formatAnswer(record.correction.expected, question);
+    correction.textContent = `Câu tương tự ${record.correction.equation}${record.correction.mistaken ? " · " + record.correction.mistaken : ""} · ${record.correction.correct ? "Đã sửa đúng" : "Cần ôn thêm"} · ${correctionAnswer} (đáp án ${correctionExpected})${record.correction.hintUsed ? " · Đã xem gợi ý" : ""}`;
+    correction.style.whiteSpace = "pre-line";
     item.append(correction);
+    if (record.correction.instruction) {
+      const prompt = document.createElement("p");
+      prompt.textContent = record.correction.instruction;
+      item.append(prompt);
+    }
     if (record.correction.reason || !record.correction.correct) {
       const explanation = document.createElement("p");
       explanation.textContent = `${record.correction.reason ? "Em giải thích " + record.correction.reason + ". " : ""}${record.correction.explanation || ""}`;
@@ -904,8 +1013,10 @@ function openReport() {
   const corrections = campaign.filter(record => record.correction?.correct).length;
   const hints = campaign.filter(record => record.hintUsed).length;
   const unassisted = campaign.filter(record => record.correct && !record.hintUsed).length;
+  const lesson = unitLesson(study.settings.lesson);
   $("report-title").textContent = "Báo cáo phiên học";
-  $("report-summary").textContent = `${stageLabels[study.settings.stage]} · ${difficultyLabels[study.settings.difficulty]} · ${study.classroom ? "Lớp 1:1" : "Đầy đủ"} · ${Math.floor(study.elapsed / 60)} phút ${Math.floor(study.elapsed % 60)} giây`;
+  const unit = study.settings.lesson === 6 ? "10" : lesson.unit;
+  $("report-summary").textContent = `${lessonSummary(study.settings.lesson)} · Unit ${unit} · ${stageLabels[study.settings.stage]} · ${difficultyLabels[study.settings.difficulty]} · ${study.classroom ? "Lớp 1:1" : "Đầy đủ"} · ${Math.floor(study.elapsed / 60)} phút ${Math.floor(study.elapsed % 60)} giây`;
   $("report-totals").replaceChildren(
     reportLine("Đúng lần đầu", `${correct}/${study.campaignTotal}`),
     reportLine("Đúng không gợi ý", `${unassisted}/${study.campaignTotal}`),
@@ -937,20 +1048,24 @@ function openReport() {
 }
 
 function downloadReport() {
+  const lesson = unitLesson(study.settings.lesson);
   const rows = [
-    ["Phiên", stageLabels[study.settings.stage], difficultyLabels[study.settings.difficulty], study.classroom ? "1:1" : "Đầy đủ"],
+    ["Phiên", `Buổi ${study.settings.lesson}`, lesson.gameTitle, study.settings.lesson === 6 ? "10" : lesson.unit,
+      stageLabels[study.settings.stage], difficultyLabels[study.settings.difficulty], study.classroom ? "1:1" : "Đầy đủ"],
     ["Thời gian", formatClock(study.elapsed), "Boss đã hạ", flight.history.length],
     ["Nhóm", "Chặng", "Loại câu", "Bài", "Đề lỗi", "Kết quả lần đầu", "Trả lời", "Đáp án", "Gợi ý", "Câu sửa", "Đề lỗi câu sửa",
-      "Trả lời sửa", "Đáp án sửa", "Kết quả sửa", "Gợi ý sửa", "Giải thích của em", "Giải thích câu sửa của em"],
+      "Trả lời sửa", "Đáp án sửa", "Kết quả sửa", "Gợi ý sửa", "Giải thích của em", "Giải thích câu sửa của em", "Yêu cầu đề", "Yêu cầu câu sửa"],
   ];
   function addQuestion(group, sector, question) {
     const record = study.records[question.id];
     rows.push([
-      group, sector, topicLabels[question.type], question.equation, question.mistaken || "", record ? (record.correct ? "Đúng" : "Sai") : "Chưa làm",
-      record?.answer ?? "", question.answer, record?.hintUsed ? "Có" : "",
-      record?.correction?.equation || "", record?.correction?.mistaken || "", record?.correction?.answer ?? "", record?.correction?.expected ?? "",
+      group, sector, topicLabel(question), question.equation, question.mistaken || "", record ? (record.correct ? "Đúng" : "Sai") : "Chưa làm",
+      record ? formatAnswer(record.answer, question) : "", formatAnswer(question.answer, question), record?.hintUsed ? "Có" : "",
+      record?.correction?.equation || "", record?.correction?.mistaken || "",
+      record?.correction ? (record.correction.answerText ?? formatAnswer(record.correction.answer, question)) : "",
+      record?.correction ? (record.correction.expectedText ?? formatAnswer(record.correction.expected, question)) : "",
       record?.correction ? (record.correction.correct ? "Đúng" : "Sai") : "",
-      record?.correction?.hintUsed ? "Có" : "", record?.reason || "", record?.correction?.reason || "",
+      record?.correction?.hintUsed ? "Có" : "", record?.reason || "", record?.correction?.reason || "", question.instruction, record?.correction?.instruction || "",
     ]);
   }
   for (const [sector, questions] of study.campaign.entries()) {
@@ -971,7 +1086,7 @@ function downloadReport() {
   const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
   const link = document.createElement("a");
   link.href = url;
-  link.download = "math-squadron-ket-qua.csv";
+  link.download = `math-squadron-buoi-${study.settings.lesson}-ket-qua.csv`;
   link.click();
   setTimeout(() => URL.revokeObjectURL(url), 2000);
 }
@@ -988,6 +1103,7 @@ launch.addEventListener("click", () => {
 $("resume-button").addEventListener("click", resumeRun);
 $("restart-button").addEventListener("click", returnToSetup);
 $("report-restart").addEventListener("click", returnToSetup);
+$("quiz-switch").addEventListener("click", returnToSetup);
 $("study-active").addEventListener("click", stationReview);
 $("study-button").addEventListener("click", stationReview);
 $("assist-active").addEventListener("click", assistBoss);
@@ -1013,10 +1129,14 @@ $("review-errors").addEventListener("click", () => {
 $("report-close").addEventListener("click", () => report.close());
 $("download-report").addEventListener("click", downloadReport);
 
-for (const id of ["difficulty-select", "mode-select", "math-stage-select"]) {
+for (const id of ["difficulty-select", "mode-select", "math-stage-select", "lesson-select"]) {
   $(id).addEventListener("change", () => {
     if (study) return;
-    flight.configure({ difficulty: $("difficulty-select").value, mode: $("mode-select").value });
+    flight.configure(selectedSetup());
+    if (id === "lesson-select") {
+      rememberLesson(flight.lesson);
+      saved = loadSession(flight.lesson);
+    }
     refresh();
   });
 }
@@ -1042,17 +1162,35 @@ options.forEach((button, index) => button.addEventListener("click", () => {
   if (current?.question.options && !["exit", "correction"].includes(current.kind)) submitAnswer(current.question.options[index]);
 }));
 $("submit-number").addEventListener("click", submitNumber);
-$("numeric-answer").addEventListener("keydown", event => {
-  if (event.key === "Enter") {
-    event.preventDefault();
-    submitNumber();
-  }
-});
-for (const [id, property] of [["numeric-answer", "inputValue"], ["answer-reason", "reason"]]) {
+for (const id of typedInputs) {
+  $(id).addEventListener("keydown", event => {
+    if (event.key === "Enter") {
+      event.preventDefault();
+      submitNumber();
+    }
+  });
   $(id).addEventListener("input", () => {
-    if (current && !current.submitted) current[property] = $(id).value.slice(0, 300);
+    if (!current || current.submitted) return;
+    current.draft ??= {};
+    current.draft[id] = $(id).value.slice(0, 40);
+    if (id === "numeric-answer") current.inputValue = current.draft[id];
   });
 }
+$("answer-reason").addEventListener("input", () => {
+  if (current && !current.submitted) current.reason = $("answer-reason").value.slice(0, 300);
+});
+$("set-options").addEventListener("change", event => {
+  if (!current || current.submitted || !event.target.matches("input[type=checkbox]")) return;
+  const changed = event.target;
+  const boxes = [...$("set-options").querySelectorAll("input")];
+  if (changed.checked) {
+    for (const box of boxes) {
+      if (box !== changed && (changed.value === "none" || box.value === "none")) box.checked = false;
+    }
+  }
+  current.draft ??= {};
+  current.draft.set = boxes.filter(box => box.checked).map(box => box.value);
+});
 $("hint-button").addEventListener("click", () => {
   if (!current || current.submitted || current.kind === "exit") return;
   current.hintUsed = true;
@@ -1128,8 +1266,9 @@ function pauseWhenLeaving() {
 window.addEventListener("blur", pauseWhenLeaving);
 window.addEventListener("pagehide", saveRun);
 window.addEventListener("storage", event => {
-  if (event.key !== SESSION_KEY && event.key !== null) return;
-  const latest = loadSession();
+  const lesson = study?.settings.lesson || lessonNumber($("lesson-select").value);
+  if (event.key !== sessionKey(lesson) && event.key !== null) return;
+  const latest = loadSession(lesson);
   if (!study) {
     saved = latest;
     refreshOverlay();
@@ -1163,7 +1302,7 @@ document.addEventListener("fullscreenchange", () => {
 });
 reduceMotion.addEventListener?.("change", () => { dirty = true; });
 window.addEventListener("load", () => { dirty = true; });
-flight.configure({ difficulty: $("difficulty-select").value, mode: $("mode-select").value });
+flight.configure(selectedSetup());
 setAutoFire(true);
 $("sound-button").textContent = "Âm tắt";
 refresh();

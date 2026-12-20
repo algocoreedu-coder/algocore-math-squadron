@@ -27,9 +27,9 @@
 
   <main class="layout">
     <section class="intro" aria-labelledby="game-title">
-      <p class="eyebrow" id="stage-heading">Stage 6 / Unit 10</p>
+      <p class="eyebrow" id="stage-heading">Stage 6 / Unit 10.1</p>
       <h1 id="game-title" lang="en"><span>Math</span> Squadron</h1>
-      <p class="subtitle">Phi đội Toán học</p>
+      <p class="lesson-heading" id="lesson-heading">Buổi 1 · Estimate &amp; Match</p>
       <p class="campaign-length" id="campaign-length">4 chặng bay · Lớp 1:1</p>
       <ol class="route-list" id="route-list" aria-label="Bốn chặng bay">
         <li aria-current="step"><span class="route-marker" aria-hidden="true">01</span><span class="route-name">Vịnh ước lượng</span></li>
@@ -44,7 +44,7 @@
         <p>Điện thoại: chạm và kéo máy bay để di chuyển.</p>
         <p><kbd>Esc</kbd> để tạm dừng hoặc tiếp tục.</p>
       </div>
-      <a class="practice-link" href="./practice.html">Ôn 6 thẻ Estimate &amp; Match <span aria-hidden="true">↗</span></a>
+      <a class="practice-link" id="practice-link" href="./practice.html">Buổi 1 · Ôn 6 thẻ <span aria-hidden="true">↗</span></a>
     </section>
 
     <section class="arcade" aria-label="Vùng bay">
@@ -75,6 +75,17 @@
               <h2 id="mission-title">Bảo vệ quần đảo</h2>
               <p id="mission-copy">Bay qua bốn chặng. Giải Toán để nâng cấp hỏa lực và vượt qua các boss.</p>
               <div class="setup-options" id="setup-options">
+                <div class="setup-lesson">
+                  <label for="lesson-select">Buổi học</label>
+                  <select id="lesson-select">
+                    <option value="1" selected>1 · Nhân 1 chữ số · 10.1</option>
+                    <option value="2">2 · Nhân 2 chữ số · 10.1</option>
+                    <option value="3">3 · Chia 1 chữ số · 10.2</option>
+                    <option value="4">4 · Chia 2 chữ số · 10.2</option>
+                    <option value="5">5 · Chia hết · 10.3</option>
+                    <option value="6">6 · Tổng ôn · 10</option>
+                  </select>
+                </div>
                 <div class="setup-mode">
                   <label for="mode-select">Chế độ chơi</label>
                   <select id="mode-select">
@@ -99,7 +110,7 @@
                 </div>
                 <div class="quick-guide">
                   <strong>Tự động bắn đã bật</strong>
-                  <span>Dùng ↑ ↓ ← →, WASD hoặc kéo máy bay để lái. Nhặt thẻ <b>+</b> để giải Toán.</span>
+                  <span>Dùng phím mũi tên, WASD hoặc kéo để lái. Nhặt thẻ <b>+</b> giải Toán.</span>
                 </div>
               </div>
               <ul class="sector-results" id="sector-results" aria-label="Kết quả theo nội dung" hidden></ul>
@@ -164,38 +175,101 @@
         <p class="eyebrow"><span id="quiz-source">Vật phẩm nâng cấp</span> <span class="dialog-separator">/</span> <span id="quiz-count">Câu 1 / 4</span></p>
         <strong id="quiz-clock" aria-label="Thời gian của phiên học">30:00</strong>
       </div>
-      <button class="ghost teacher-button" id="quiz-finish" type="button">Kết thúc phiên</button>
-    </div>
-    <p class="quiz-time-note" id="quiz-time-note" role="status" hidden></p>
-    <h2 id="quiz-title" tabindex="-1">Ước lượng tích</h2>
-    <p id="quiz-instruction"></p>
-    <p class="equation" id="equation"></p>
-    <p class="reported-answer" id="reported-answer" hidden></p>
-    <div class="hint-area" aria-live="polite">
-      <button class="ghost" id="hint-button" type="button" aria-controls="quiz-hint">Gợi ý</button>
-      <p class="quiz-hint" id="quiz-hint" hidden></p>
-    </div>
-    <div class="options" id="options" role="group" aria-label="Đáp án">
-      <button type="button" class="option" data-option="0"><kbd>1</kbd><span></span></button>
-      <button type="button" class="option" data-option="1"><kbd>2</kbd><span></span></button>
-      <button type="button" class="option" data-option="2"><kbd>3</kbd><span></span></button>
-    </div>
-    <div class="quiz-input-row" id="quiz-input-row" hidden>
-      <label for="numeric-answer">Nhập đáp án</label>
-      <div class="number-controls">
-        <input id="numeric-answer" type="text" inputmode="numeric" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="quiz-error">
-        <button class="primary" id="submit-number" type="button">Trả lời</button>
+      <div class="quiz-teacher-actions">
+        <button class="ghost" id="quiz-switch" type="button" hidden>Lưu &amp; đổi buổi</button>
+        <button class="ghost teacher-button" id="quiz-finish" type="button">Kết thúc phiên</button>
       </div>
     </div>
-    <div class="reason-row" id="reason-row" hidden>
-      <label for="answer-reason">Em đã tính như thế nào?</label>
-      <textarea id="answer-reason" rows="2" maxlength="300" spellcheck="false" aria-describedby="quiz-error"></textarea>
-    </div>
-    <p class="quiz-error" id="quiz-error" role="status" hidden></p>
-    <div class="quiz-feedback" id="quiz-feedback" role="status" hidden><strong id="quiz-result"></strong><p id="quiz-explanation"></p></div>
-    <div class="quiz-actions">
-      <button class="ghost" id="retry-question" type="button" hidden>Thử câu tương tự</button>
-      <button class="primary" id="continue-button" type="button" hidden>Bay tiếp <span aria-hidden="true">→</span></button>
+    <div class="quiz-content" id="quiz-content">
+      <p class="quiz-time-note" id="quiz-time-note" role="status" hidden></p>
+      <h2 id="quiz-title" tabindex="-1">Ước lượng tích</h2>
+      <p id="quiz-instruction"></p>
+      <p class="equation" id="equation"></p>
+      <p class="reported-answer" id="reported-answer" hidden></p>
+      <figure class="venn-diagram" id="venn-diagram" hidden>
+        <svg viewBox="0 0 320 176" role="img" aria-labelledby="venn-title venn-desc" focusable="false">
+          <title id="venn-title">Sơ đồ phân loại số chia hết cho 3, 6 và 9</title>
+          <desc id="venn-desc">Khung bên trong chứa các số chia hết cho 3. Hai vòng tròn bên trong khung chỉ vùng các số chia hết cho 6 và vùng các số chia hết cho 9. Phần giao thuộc cả hai vòng. Vùng còn lại trong khung 3 chỉ chia hết cho 3 trong ba số đang xét. Phần ngoài khung là vùng không chia hết cho 3.</desc>
+          <rect x="1" y="1" width="318" height="174" rx="7" class="venn-canvas"/>
+          <rect x="8" y="8" width="304" height="143" rx="5" class="venn-three"/>
+          <text x="16" y="23" class="venn-caption">Vùng 3</text>
+          <text x="304" y="24" text-anchor="end">Chỉ 3</text>
+          <circle cx="129" cy="84" r="61" class="venn-six"/>
+          <circle cx="191" cy="84" r="61" class="venn-nine"/>
+          <path d="M160 31.5 A61 61 0 0 1 160 136.5 A61 61 0 0 1 160 31.5 Z" class="venn-cross"/>
+          <text x="101" y="82" text-anchor="middle"><tspan x="101">3, 6</tspan><tspan x="101" dy="16">Ngoài 9</tspan></text>
+          <text x="219" y="82" text-anchor="middle"><tspan x="219">3, 9</tspan><tspan x="219" dy="16">Ngoài 6</tspan></text>
+          <text x="160" y="82" text-anchor="middle" class="venn-intersection">
+            <tspan x="160" dy="0">Cả 6</tspan><tspan x="160" dy="15">và 9</tspan>
+          </text>
+          <text x="112" y="50" class="venn-caption" text-anchor="middle">Vùng 6</text>
+          <text x="208" y="50" class="venn-caption" text-anchor="middle">Vùng 9</text>
+          <text x="160" y="168" text-anchor="middle">Ngoài 3</text>
+        </svg>
+        <figcaption>Sơ đồ Venn (Venn diagram)</figcaption>
+      </figure>
+      <div class="hint-area" aria-live="polite">
+        <button class="ghost" id="hint-button" type="button" aria-controls="quiz-hint">Gợi ý</button>
+        <p class="quiz-hint" id="quiz-hint" hidden></p>
+      </div>
+      <div class="options" id="options" role="group" aria-label="Đáp án">
+        <button type="button" class="option" data-option="0"><kbd>1</kbd><span></span></button>
+        <button type="button" class="option" data-option="1"><kbd>2</kbd><span></span></button>
+        <button type="button" class="option" data-option="2"><kbd>3</kbd><span></span></button>
+      </div>
+      <div class="quiz-input-row" id="quiz-input-row" hidden>
+        <div class="typed-fields" id="numeric-input-row">
+          <label for="numeric-answer">Đáp án</label>
+          <input id="numeric-answer" type="text" inputmode="numeric" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="quiz-error">
+        </div>
+        <fieldset class="typed-fields" id="remainder-input-row" hidden>
+          <legend>Thương và số dư</legend>
+          <div class="remainder-controls">
+            <div>
+              <label for="quotient-answer">Thương</label>
+              <input id="quotient-answer" type="text" inputmode="numeric" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="quiz-error">
+            </div>
+            <div>
+              <label for="remainder-answer">Số dư</label>
+              <input id="remainder-answer" type="text" inputmode="numeric" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="quiz-error">
+            </div>
+          </div>
+        </fieldset>
+        <fieldset class="typed-fields" id="mixed-input-row" hidden>
+          <legend>Hỗn số</legend>
+          <div class="mixed-controls">
+            <div class="whole-control">
+              <label for="whole-answer">Phần nguyên</label>
+              <input id="whole-answer" type="text" inputmode="numeric" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="quiz-error">
+            </div>
+            <div class="fraction-controls">
+              <div>
+                <label for="numerator-answer">Tử số</label>
+                <input id="numerator-answer" type="text" inputmode="numeric" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="quiz-error">
+              </div>
+              <div>
+                <label for="denominator-answer">Mẫu số</label>
+                <input id="denominator-answer" type="text" inputmode="numeric" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="quiz-error">
+              </div>
+            </div>
+          </div>
+        </fieldset>
+        <fieldset class="typed-fields" id="set-answer-row" aria-describedby="quiz-error" hidden>
+          <legend>Chọn các đáp án đúng</legend>
+          <div id="set-options"></div>
+        </fieldset>
+        <p class="quiz-error" id="quiz-error" role="status" hidden></p>
+        <div class="reason-row" id="reason-row" hidden>
+          <label for="answer-reason">Em đã tính như thế nào?</label>
+          <textarea id="answer-reason" rows="2" maxlength="300" spellcheck="false" aria-describedby="quiz-error"></textarea>
+        </div>
+        <button class="primary" id="submit-number" type="button">Trả lời</button>
+      </div>
+      <div class="quiz-feedback" id="quiz-feedback" role="status" hidden><strong id="quiz-result"></strong><p id="quiz-explanation"></p></div>
+      <div class="quiz-actions">
+        <button class="ghost" id="retry-question" type="button" hidden>Thử câu tương tự</button>
+        <button class="primary" id="continue-button" type="button" hidden>Bay tiếp <span aria-hidden="true">→</span></button>
+      </div>
     </div>
   </dialog>
 

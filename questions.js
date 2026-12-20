@@ -61,6 +61,27 @@ const reviewModes = Object.freeze({
   full: Object.freeze({ label: "Đủ 24 câu", counts: Object.freeze([6, 6, 6, 6]), total: 24 }),
 });
 
+const firstLesson = Object.freeze({
+  title: "Nhân với số có một chữ số",
+  englishTitle: "Multiply by one digit",
+  gameTitle: "Estimate & Match",
+  unit: "10.1",
+  objective: "Ước lượng tích, nhân với số có một chữ số và giải thích số nhớ.",
+  source: "WB 10.1 Q2a · LB 10.1 Q2, Q4",
+  route: lessonRoute,
+});
+
+function lessonNumber(value) {
+  const number = Number(value);
+  return Number.isInteger(number) && number >= 1 && number <= 6 ? number : 1;
+}
+
+function unitLesson(value = 1) {
+  const lesson = lessonNumber(value);
+  if (lesson === 1) return firstLesson;
+  return lesson <= 4 ? operationLessons[lesson] : divisibilityLessons[lesson];
+}
+
 // Stage 5 rehearses the same strategies with three-digit multiplicands.
 const stage5Questions = [
   [
@@ -199,8 +220,11 @@ function makeQuestion(problem, stage, id, seed, typed = false) {
 
   return Object.freeze({
     id,
+    lesson: 1,
     stage,
     type,
+    topic: type,
+    answerKind: "number",
     factor,
     multiplier,
     ...questionTypes[type],
@@ -214,9 +238,16 @@ function makeQuestion(problem, stage, id, seed, typed = false) {
   });
 }
 
-function campaignQuestions(stage, mode, seed) {
+function campaignQuestions(stage, mode, seed, lesson = 1) {
   const selectedStage = questionStage(stage);
   const review = mode === "full" ? reviewModes.full : reviewModes.classroom;
+  lesson = lessonNumber(lesson);
+  if (lesson !== 1) {
+    const make = lesson <= 4 ? operationQuestion : divisibilityQuestion;
+    return unitLesson(lesson).banks[selectedStage].map((sector, sectorIndex) =>
+      sector.slice(0, review.counts[sectorIndex]).map((spec, round) =>
+        make(spec, selectedStage, lesson, `lesson${lesson}:${selectedStage}:${sectorIndex}:${round}`, seed)));
+  }
   return questionBank(selectedStage).map((sector, sectorIndex) => (
     sector.slice(0, review.counts[sectorIndex]).map((problem, round) => (
       makeQuestion(problem, selectedStage, `${selectedStage}:${sectorIndex}:${round}`, seed)
@@ -224,14 +255,26 @@ function campaignQuestions(stage, mode, seed) {
   ));
 }
 
-function exitQuestions(stage, seed) {
+function exitQuestions(stage, seed, lesson = 1) {
   const selectedStage = questionStage(stage);
+  lesson = lessonNumber(lesson);
+  if (lesson !== 1) {
+    const make = lesson <= 4 ? operationQuestion : divisibilityQuestion;
+    return unitLesson(lesson).exits[selectedStage].map((spec, index) =>
+      make(spec, selectedStage, lesson, `lesson${lesson}:${selectedStage}:exit:${index}`, seed, true));
+  }
   return exitQuestionBanks[selectedStage].map((problem, index) => (
     makeQuestion(problem, selectedStage, `${selectedStage}:exit:${index}`, seed, true)
   ));
 }
 
 function repairQuestion(question, seed, usedEquations = new Set()) {
+  const lesson = lessonNumber(question.lesson);
+  if (lesson !== 1) {
+    return lesson <= 4
+      ? operationRepair(question, seed, usedEquations)
+      : divisibilityRepair(question, seed, usedEquations);
+  }
   const { factor, multiplier, type } = question;
   const stage = questionStage(question.stage);
   const first = 10 ** (String(factor).length - 1);
@@ -287,6 +330,58 @@ function numericAnswer(text) {
   if (!/^[+-]?(?:\d+|\d{1,3}(?:,\d{3})+|\d{1,3}(?:[ \u00a0\u202f]\d{3})+)$/.test(value)) return null;
   const integer = Number(value.replace(/[, \u00a0\u202f]/g, ""));
   return Number.isSafeInteger(integer) ? integer : null;
+}
+
+function remainderAnswer(quotientText, remainderText) {
+  const quotient = numericAnswer(quotientText);
+  const remainder = numericAnswer(remainderText);
+  if (quotient === null || remainder === null || quotient < 0 || remainder < 0) return null;
+  return `${quotient}:${remainder}`;
+}
+
+function mixedAnswer(wholeText, numeratorText, denominatorText) {
+  const whole = numericAnswer(wholeText);
+  const numerator = numericAnswer(numeratorText);
+  const denominator = numericAnswer(denominatorText);
+  if (whole === null || numerator === null || denominator === null || whole < 0
+    || numerator < 0 || denominator <= 0 || numerator >= denominator) return null;
+  let a = numerator;
+  let b = denominator;
+  while (b) [a, b] = [b, a % b];
+  return `${whole}:${numerator / a}/${denominator / a}`;
+}
+
+function setAnswer(chosen, question) {
+  const values = [...new Set(chosen.map(String))];
+  if (!values.length) return null;
+  if (values.includes("none")) {
+    return values.length === 1 && question.allowNone !== false ? "none" : null;
+  }
+  const allowed = (question.allowedValues || []).map(String);
+  if (values.some(value => !allowed.includes(value))) return null;
+  return values.map(Number).sort((a, b) => a - b).join(",");
+}
+
+function formatAnswer(value, question = {}) {
+  if (value === null || value === undefined) return "Chưa làm";
+  if (question.choiceLabels && Object.hasOwn(question.choiceLabels, String(value))) {
+    return question.choiceLabels[String(value)];
+  }
+  if (Number.isFinite(value)) return formatNumber(value);
+  if (typeof value !== "string") return "";
+  if (question.answerKind === "remainder") {
+    const [quotient, remainder] = value.split(":").map(Number);
+    return `${formatNumber(quotient)} dư ${formatNumber(remainder)}`;
+  }
+  if (question.answerKind === "mixed") {
+    const [whole, fraction] = value.split(":");
+    return `${formatNumber(Number(whole))} ${fraction}`;
+  }
+  if (question.answerKind === "set") {
+    if (value === "none") return "Không có";
+    return value.split(",").map(part => formatNumber(Number(part))).join(", ");
+  }
+  return value;
 }
 
 function sectorQuestion(sector, round, version) {
